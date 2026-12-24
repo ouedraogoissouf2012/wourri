@@ -20,7 +20,8 @@ from app.services import improvement_queue as q
 APP = Path(__file__).resolve().parents[2] / "app"
 # Ce qui prend le verrou de la file, directement ou en l'appelant.
 BLOQUANTS = {
-    "app.services.improvement_queue": {"enqueue_improvement_task", "decide_task", "mark_delivered",
+    "app.services.improvement_queue": {"enqueue_improvement_task", "enqueue_improvement_tasks",
+                                       "decide_task", "mark_delivered",
                                        "list_deliverables", "list_tasks", "list_all_tasks",
                                        "existing_fingerprints"},
     "app.services.chat.llm_guard": {"escalate"},
