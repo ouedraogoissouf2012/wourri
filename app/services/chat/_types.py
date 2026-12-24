@@ -37,7 +37,9 @@ class ChatResult:
       city: Ville detectee ou fallback "Abidjan".
       language: Mode langue choisi par l'utilisateur ("french"/"dioula"/"both").
       audio_language: "Dioula" si audio genere, None sinon.
-      meta: Dict de metadonnees (intent, cultures, source, phrases_attestees).
+      meta: Dict de metadonnees (intent, cultures, source). La cle
+            `phrases_attestees` a ete retiree par #532 : aucun lecteur, et une
+            valeur qui pouvait decrire une autre entree que celle servie.
     """
     response: str
     response_dioula: Optional[str] = None
