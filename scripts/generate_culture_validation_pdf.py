@@ -59,8 +59,6 @@ from pdf_validation_commun import (  # noqa: E402
     draw_box,
     draw_footer,
     draw_labeled_block,
-    find_font_file,
-    measure_paragraph,
     paragraph,
     parse_args,
     register_fonts,

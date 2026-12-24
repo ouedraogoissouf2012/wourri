@@ -34,7 +34,6 @@ from pdf_validation_commun import (  # noqa: E402
     configure_unicode_form_font,
     draw_box,
     draw_footer,
-    find_font_file,
     paragraph,
     parse_args,
     register_fonts,
