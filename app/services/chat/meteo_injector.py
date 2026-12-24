@@ -18,7 +18,7 @@ Refs :
 """
 from __future__ import annotations
 
-from app.services.weather_conditions import classify_meteo
+from app.services.weather_conditions import FenetreMeteo, classify_meteo
 
 
 def build_meteo_bambara(
@@ -60,7 +60,10 @@ def build_meteo_bambara(
     )
     city_name = weather_data.get("city", city)
 
-    condition = classify_meteo(temp, precip, code)
+    # Fenêtre déclarée (issue #524) : `precip` est un cumul de l'heure courante
+    # à la fin de journée — ou, en repli, la mesure instantanée. Dans les deux
+    # cas c'est la fenêtre intra-journalière, jamais un cumul de 24 h.
+    condition = classify_meteo(temp, precip, code, FenetreMeteo.JOUR_RESTANT)
     bam = condition.bam_template.format(city=city_name)
     fr = condition.fr_template.format(city=city_name)
 
@@ -129,7 +132,10 @@ def build_meteo_prevision(
     city_name = forecast.get("city") or city
 
     # classify_meteo raisonne en mm (précip = quantité, pas la probabilité %).
-    condition = classify_meteo(temp_max, precip_mm, code)
+    # Fenêtre déclarée (issue #524) : `precipitation_sum` d'Open-Meteo est le
+    # cumul de la JOURNÉE ENTIÈRE de demain — il a son propre jeu de seuils,
+    # distinct de celui de la fenêtre intra-journalière.
+    condition = classify_meteo(temp_max, precip_mm, code, FenetreMeteo.JOURNALIER)
     bam = condition.bam_template.format(city=city_name)
     # FR : préfixe « Demain » explicite + fenêtre quantitative (prudence :
     # PROBABILITÉ de pluie, pas certitude — cf. point de vigilance #355).
