@@ -20,6 +20,10 @@ l'ASR, doivent retrouver leur propre réponse. Mesure optimiste (les questions o
 Usage :
     python scripts/baoule_nlu_build.py <export.zip> --provisoire
     python scripts/baoule_nlu_build.py <export.zip> --mots-cles mots.json --paires paires.json
+
+En mode validé, préférer `scripts/reconstruire_nlu_baoule.py <export.zip>` (#642) : il
+télécharge lui-même les deux validations et construit sans fichier intermédiaire, donc
+sans export périmé possible. Les deux options ci-dessus restent pour un fichier déjà en main.
 """
 from __future__ import annotations
 
@@ -246,7 +250,7 @@ def mesurer(corpus, nlu, taux: float, seed=0) -> dict:
     return {"taux": taux, "n": len(corpus), "bonne": bonne, "mauvaise": mauvaise, "aucune": aucune}
 
 
-def main(argv=None):
+def main(argv=None, *, validations: dict | None = None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("export", help="ZIP de l'écran Dictée ou metadata.csv")
     ap.add_argument("--provisoire", action="store_true", help="candidats de l'amorçage (jamais déployé)")
@@ -263,12 +267,19 @@ def main(argv=None):
     ap.add_argument("--out", default=str(DICTIONNAIRES), help="dossier de sortie")
     ap.add_argument("--taux-bruit", type=float, default=0.19, help="CER simulé (fiche 0006 : 18,7 %)")
     args = ap.parse_args(argv)
-    if not (args.provisoire or args.demo) and not (args.mots_cles and args.paires):
+    # `validations` : les objets déjà servis par l'atelier, remis EN MÉMOIRE par
+    # scripts/reconstruire_nlu_baoule.py (#642). Sans fichier intermédiaire, il n'y a
+    # plus d'export périmé possible — le seul piège qu'aucune garde lisant un fichier
+    # ne peut attraper. Sinon : les fichiers nommés sur la ligne de commande.
+    if validations is None and not (args.provisoire or args.demo) and not (args.mots_cles and args.paires):
         ap.error("--mots-cles et --paires requis (ou --provisoire / --demo)")
-    # Contrôlées AVANT tout calcul (#637) : un fichier inutilisable arrête le build, avec
-    # un message, au lieu d'être lu comme « aucune entrée ».
-    paires = charger_validations(args.paires, kind="paire_qr", langue=LANGUE) if args.paires else None
-    mots_cles = charger_validations(args.mots_cles, kind="mot_cle", langue=LANGUE) if args.mots_cles else None
+    if validations is not None:
+        paires, mots_cles = validations["paire_qr"], validations["mot_cle"]
+    else:
+        # Contrôlées AVANT tout calcul (#637) : un fichier inutilisable arrête le build, avec
+        # un message, au lieu d'être lu comme « aucune entrée ».
+        paires = charger_validations(args.paires, kind="paire_qr", langue=LANGUE) if args.paires else None
+        mots_cles = charger_validations(args.mots_cles, kind="mot_cle", langue=LANGUE) if args.mots_cles else None
 
     from app.services.nlu.nlu_service import NLUService, build_bci_config
 
