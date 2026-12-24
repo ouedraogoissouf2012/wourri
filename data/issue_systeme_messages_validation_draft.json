@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "issue": "système",
+  "date": "2026-08-05",
+  "status": "pending_native_validation",
+  "culture": "MESSAGES_SYSTEME",
+  "crop_label": "messages système",
+  "crop_term": "salutations / hors-sujet / fallback",
+  "crop_term_note": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer.",
+  "field_prefix_base": "SYSTEME",
+  "footer_label": "Wourri - Messages système - Brouillon, ne pas intégrer avant validation native",
+  "item_count": 7,
+  "version_b_source_prs": [],
+  "warning": "Ce formulaire présente 7 messages SYSTÈME du bot (salutations selon l'heure, hors-sujet, fallback). La VERSION A (brouillon consolidé du draft v3) est une proposition non validée. Objectif : valider la naturalité du dioula CI. Les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} doivent être préservés tels quels.",
+  "audit_basis": {
+    "mots_maliens_bannis": {
+      "karo": "→ kalo (mois) — PR #84",
+      "sugu": "→ lɔgɔ (marché) — validation native #52/#53",
+      "waati": "→ tuma (moment/temps) — validation native #51",
+      "kosɛbɛ": "→ caman (beaucoup) — corrections CI",
+      "sɛnnɛkɛla": "→ sɛnɛbaga (cultivateur/agent) — validation native"
+    },
+    "reference": "data/GRAMMAIRE_DIOULA_REGLES.md §12bis"
+  },
+  "items": [
+    {
+      "id": "salutation_matin_001",
+      "culture": "SYSTEME",
+      "intent": "SALUTATION_MATIN",
+      "french": "Bonjour à toi ! Je suis Wourri, ton assistant agricole. {{METEO_FR}} Tu veux de l'aide sur quoi ?",
+      "version_a": "Alu ni sɔgɔma! Ne ye Wourri ye, aw ta sɛnɛ dɛmɛbaga. {{METEO_CONTEXTUEL}} Aw b a fɛ ka ɲinini mun na?",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "salutation_midi_001",
+      "culture": "SYSTEME",
+      "intent": "SALUTATION_MIDI",
+      "french": "Bonne mi-journée ! Je suis Wourri, ton assistant agricole. {{METEO_FR}} Tu veux de l'aide sur quoi ?",
+      "version_a": "Alu ni tilefɛ! Ne ye Wourri ye, aw ta sɛnɛ dɛmɛbaga. {{METEO_CONTEXTUEL}} Aw b a fɛ ka ɲinini mun na?",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "salutation_soir_001",
+      "culture": "SYSTEME",
+      "intent": "SALUTATION_SOIR",
+      "french": "Bonsoir ! Je suis Wourri, ton assistant agricole. {{METEO_FR}} Tu veux de l'aide sur quoi ?",
+      "version_a": "Alu ni wulafɛ! Ne ye Wourri ye, aw ta sɛnɛ dɛmɛbaga. {{METEO_CONTEXTUEL}} Aw b a fɛ ka ɲinini mun na?",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "salutation_nuit_001",
+      "culture": "SYSTEME",
+      "intent": "SALUTATION_NUIT",
+      "french": "Bonne nuit ! Je suis Wourri, ton assistant agricole. {{METEO_FR}} Tu veux de l'aide sur quoi ?",
+      "version_a": "Alu ni sufɛ! Ne ye Wourri ye, aw ta sɛnɛ dɛmɛbaga. {{METEO_CONTEXTUEL}} Aw b a fɛ ka ɲinini mun na?",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "generic_salutation_001",
+      "culture": "SYSTEME",
+      "intent": "SALUTATION_SEULE",
+      "french": "Bonjour ! Je suis Wourri, assistant agricole. Tu veux quoi comme aide — riz, maïs, ou arachide ?",
+      "version_a": "À ni ce! Ne ye Wourri ye, senekela dɛmɛbaga. Aw b a fɛ mun koo la — malo, kaba, wala tiga?",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « koo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "generic_hors_sujet_001",
+      "culture": "SYSTEME",
+      "intent": "HORS_SUJET",
+      "french": "Je suis Wourri, seulement assistant agricole. Je ne peux pas t'aider pour ça. Pose-moi une question sur ton champ.",
+      "version_a": "Ne ye Wourri ye, senekela dɛmɛbaga dɔrɔn. N tɛ se ka dɛmɛ i ma o ko la. Aw ye aw ta sɛnɛ ko ɲini.",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "generic_fallback_001",
+      "culture": "SYSTEME",
+      "intent": "_FALLBACK",
+      "french": "Je peux t'aider pour ton champ. Explique-moi ta question autrement. Riz, maïs, ou arachide — qu'est-ce qui te préoccupe ?",
+      "version_a": "N bɛ aw dɛmɛ aw ta sɛnɛ ko la. Aw ye aw ta ɲinini wele fɔ cogo wɛrɛ. Malo, kaba, wala ti ga — mun b i ɲɛ?",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "Messages FIXES du bot Wourri (salutations, hors-sujet, fallback), PAS des conseils agricoles. Objectif : valider la NATURALITÉ du dioula CI. Préservez les placeholders {{METEO_FR}} / {{METEO_CONTEXTUEL}} tels quels : ils sont remplacés à l'exécution par la météo, ne pas les traduire ni les supprimer. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    }
+  ]
+}

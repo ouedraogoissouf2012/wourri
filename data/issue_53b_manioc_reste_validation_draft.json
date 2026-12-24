@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "issue": 53,
+  "date": "2026-08-05",
+  "status": "pending_native_validation",
+  "culture": "CULTURE_MANIOC",
+  "crop_label": "manioc",
+  "crop_term": "banankun",
+  "crop_term_note": "manioc = banankun (An Ka Taa). Vérifiez l'orthographe (banankun, PAS banankuuu) dans chaque phrase. (PR #72 ne couvre pas ces 3 entrées reste : mono-version VERSION A seule.)",
+  "field_prefix_base": "MANIOC",
+  "footer_label": "Wourri - Issue #53 - Brouillon, ne pas intégrer avant validation native",
+  "item_count": 3,
+  "version_b_source_prs": [],
+  "warning": "Ce formulaire présente 3 entrées manioc. La VERSION A (brouillon consolidé du draft v3) est une proposition non validée, absente du corpus IVR de production. Le validateur natif dioula CI tranche entrée par entrée.",
+  "audit_basis": {
+    "mots_maliens_bannis": {
+      "karo": "→ kalo (mois) — PR #84",
+      "sugu": "→ lɔgɔ (marché) — validation native #52/#53",
+      "waati": "→ tuma (moment/temps) — validation native #51",
+      "kosɛbɛ": "→ caman (beaucoup) — corrections CI",
+      "sɛnnɛkɛla": "→ sɛnɛbaga (cultivateur/agent) — validation native"
+    },
+    "reference": "data/GRAMMAIRE_DIOULA_REGLES.md §12bis"
+  },
+  "items": [
+    {
+      "id": "manioc_conseil_001",
+      "culture": "CULTURE_MANIOC",
+      "intent": "CONSEIL_PRODUCTION",
+      "french": "Le manioc pousse dans tous types de sols. Plantez les boutures à 1 mètre de distance. Le manioc peut se récolter après 8 à 18 mois selon la variété.",
+      "version_a": "Banankuuu sɛnɛ bɛ se ka kɛ foroo sɔgɔ bɛɛ la. Aw ye bolo kɛ mɛtiri kelen sɔngɔ. Banankuuu bɛ bɔ kalo 8 ni 18 cɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Banankuuu », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "manioc = banankun (An Ka Taa). Vérifiez l'orthographe (banankun, PAS banankuuu) dans chaque phrase. (PR #72 ne couvre pas ces 3 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "manioc_recolte_001",
+      "culture": "CULTURE_MANIOC",
+      "intent": "QUESTION_RECOLTE",
+      "french": "Le manioc est prêt à récolter quand les feuilles commencent à tomber. Creusez autour de la tige pour dégager les racines. Récoltez le matin pour éviter la chaleur.",
+      "version_a": "Banankuuu tigɛlen tuma ye sira bɛ la tuma. Aw ye duguma cɛ ka banankuuu bɔ. Tile wulanna la ka bɔ ka tile bana jɔ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Banankuuu ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "manioc = banankun (An Ka Taa). Vérifiez l'orthographe (banankun, PAS banankuuu) dans chaque phrase. (PR #72 ne couvre pas ces 3 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "manioc_saison_001",
+      "culture": "CULTURE_MANIOC",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Le manioc peut être planté toute l année mais le début des pluies est le meilleur moment. Plantez les boutures en biais. Evitez de planter quand il ne pleut pas du tout.",
+      "version_a": "Banankuuu bɛ se ka sɛnɛ sanjiii tuma bɛɛ. Nka sanjiii daminɛ ka ɲi caman. Aw ye bolo don duguma kɔrɔ. Ni sanjiii tɛ caman kana sɛnɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Banankuuu », « sanjiii ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "manioc = banankun (An Ka Taa). Vérifiez l'orthographe (banankun, PAS banankuuu) dans chaque phrase. (PR #72 ne couvre pas ces 3 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    }
+  ]
+}

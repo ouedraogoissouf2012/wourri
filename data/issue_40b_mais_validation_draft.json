@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "issue": 40,
+  "date": "2026-08-05",
+  "status": "pending_native_validation",
+  "culture": "CULTURE_MAIS",
+  "crop_label": "maïs",
+  "crop_term": "kaba",
+  "crop_term_note": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase.",
+  "field_prefix_base": "MAIS",
+  "footer_label": "Wourri - Issue #40 - Brouillon, ne pas intégrer avant validation native",
+  "item_count": 9,
+  "version_b_source_prs": [],
+  "warning": "Ce formulaire présente 9 entrées maïs. La VERSION A (brouillon consolidé du draft v3) est une proposition non validée, absente du corpus IVR de production. Le validateur natif dioula CI tranche entrée par entrée.",
+  "audit_basis": {
+    "mots_maliens_bannis": {
+      "karo": "→ kalo (mois) — PR #84",
+      "sugu": "→ lɔgɔ (marché) — validation native #52/#53",
+      "waati": "→ tuma (moment/temps) — validation native #51",
+      "kosɛbɛ": "→ caman (beaucoup) — corrections CI",
+      "sɛnnɛkɛla": "→ sɛnɛbaga (cultivateur/agent) — validation native"
+    },
+    "reference": "data/GRAMMAIRE_DIOULA_REGLES.md §12bis"
+  },
+  "items": [
+    {
+      "id": "mais_conseil_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "CONSEIL_PRODUCTION",
+      "french": "Plante ton maïs en avril après les premières pluies. Laboure bien la terre en profondeur. Plante à 80 centimètres d'écart entre rangées.",
+      "version_a": "Aw ye kabaa sɛnɛ awiriliiii kalo la sanjiii dɔɔni kɔ. Aw ye foroo cɛ ka ɲɛ duguma la. Sɛnɛ ka kɛ santimɛtiri bi wɔɔrɔ wɔɔrɔ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « kabaa », « awiriliiii », « sanjiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_diagnostic_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "DIAGNOSTIC_PROBLEME",
+      "french": "Si les feuilles de maïs jaunissent et sèchent, c'est une maladie. Traite rapidement avec un produit. Si tout le maïs est touché, arrache et brûle.",
+      "version_a": "Ni kabaa fura sɛgɛ ka gɛlɛn, bana bɛ a la. Aw ye furakɛ bɔ joona. Ni kabaa bɛɛ bana, aw ye a cɛ ka bɔ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « kabaa ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_engrais_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_ENGRAIS",
+      "french": "Mets du NPK dans la terre au moment de planter. Après 30 jours, rajoute un peu d'urée. L'engrais fait grossir le maïs et il est bon.",
+      "version_a": "Aw ye nɔgɔ NPK don dugukoloo la sɛnɛ tuma la. Tile bi saba kɔ, aw ye urée fara a kan dɔɔni. Nɔgɔ bɛ kabaa ka ca ka di.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « dugukoloo », « kabaa ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_irrigation_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_IRRIGATION",
+      "french": "Le maïs a besoin d'un peu d'eau chaque jour. Si la pluie ne vient pas, arrose le champ tôt le matin. Le maïs peut mourir sans eau dans les 30 premiers jours.",
+      "version_a": "Kabaa b a fɛ ji tile o tile. Ni sanjiii tɛ, aw ye ji faro la. Kabaa bɛ sa ni ji tɛ tile bi saba kɔnɔ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Kabaa », « sanjiii ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_recolte_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_RECOLTE",
+      "french": "Le maïs se récolte 90-100 jours après la plantation. Le maïs est mûr quand les grains durcissent et jaunissent. Cueille les épis et fais-les sécher.",
+      "version_a": "Kabaa filɛli tuma ye tile bi kɛmɛ ye sɛnɛli kɔfɛ. Kabaa ka gɛlɛn caya ni kabaa gɛlɛnw bɛ sɛgɛla. Aw ye sogi ka kabaa bɔ ka ja.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Kabaa ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_saison_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Le meilleur moment pour planter le maïs c'est avril-mai. Il faut un peu de pluie pour commencer. Prépare ton champ maintenant.",
+      "version_a": "Kabaa sɛnɛli tuma ɲuman ye Avirili-mɛ ye. Sanjiii dɔɔni ka kan sɛnɛ daminɛ ye. Aw ye foroo labɛn sisan.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Kabaa », « Sanjiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_saison_seche_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Sans pluie, le maïs ne pousse pas bien. Attendez la saison des pluies. En mars ou avril les pluies arrivent pour arroser le champ.",
+      "version_a": "Ni sanjiii tɛ, kabaa sɛnɛ tɛ ɲɛ ji ma. Aw ye to ka sanjiii tuma sɔrɔ. Marisi wala awiriliiii kalo sanjiii bɛ na ka foroo ɲɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « sanjiii », « kabaa », « awiriliiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_stockage_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_STOCKAGE",
+      "french": "Après la récolte, fais sécher le maïs au soleil chaque jour. Mets-le dans des sacs à l'abri de l'humidité. Mets un produit anti-insectes dans le sac.",
+      "version_a": "Kabaa filɛlen kɔ, aw ye a ja tile la. Aw ye a don saku la bɔlɔ tɛ. Aw ye fura don saku kɔnɔ kulun ma.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Kabaa ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "mais_vente_001",
+      "culture": "CULTURE_MAIS",
+      "intent": "QUESTION_VENTE",
+      "french": "Le prix du maïs monte en juin. Les acheteurs viennent directement dans les champs. Garde ton maïs un peu avant de le vendre au marché.",
+      "version_a": "Kabaa sɔngɔ ka ca ni kalo wɔɔrɔ na. Dugukoloo mɔgɔw bɛ kabaa san foroo la. Aw ye kabaa mara dɔɔni sani aw ka a fara lɔgɔ ma.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Kabaa », « Dugukoloo », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "maïs = kaba (attesté An Ka Taa / corpus Wourri). Vérifiez son emploi et l'orthographe (kaba, PAS kabaa) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    }
+  ]
+}
