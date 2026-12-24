@@ -12,8 +12,8 @@ const audios = ref({});          // concept_id -> { blob, url, mime }
 const recordingFor = ref(null);  // concept_id en cours d'enregistrement
 const msg = ref("");
 const err = ref("");
-let recorder = null;
-let stream = null;
+let recorder = null;       // l'enregistreur en cours, pour « Arreter »
+let demarrage = false;     // garde anti-re-entrance de startRec (await getUserMedia)
 
 async function load() {
   const d = await api("/assignments");
@@ -30,28 +30,52 @@ onMounted(async () => {
 });
 
 async function startRec(cid) {
-  err.value = "";
-  msg.value = "";
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch {
-    err.value = "Micro non autorisé — autorise l'accès au micro dans le navigateur.";
+  // Garde synchrone AVANT l'await : le bouton de la ligne reste rendu pendant
+  // getUserMedia (`recordingFor` n'est pose qu'apres), un double-clic ouvrirait un
+  // 2e flux micro orphelin. Meme garde que DictationView, via useEnregistreur.
+  if (demarrage) return;
+  // Un seul enregistrement a la fois : le bouton « Enregistrer » des AUTRES lignes
+  // reste affiche, et `recorder` est partage par toute la liste. Sans ce refus, un
+  // clic sur une 2e demande laissait le micro de la 1re ouvert et perdait son
+  // enregistrement sans un mot (#500).
+  if (recordingFor.value !== null) {
+    err.value = "Un enregistrement est déjà en cours — arrête-le avant d'en commencer un autre.";
     return;
   }
-  const chunks = [];
-  recorder = new MediaRecorder(stream);
-  recorder.ondataavailable = (e) => {
-    if (e.data && e.data.size) chunks.push(e.data);
-  };
-  recorder.onstop = () => {
-    const mime = (recorder && recorder.mimeType) || "audio/webm";
-    const blob = new Blob(chunks, { type: mime });
-    audios.value = { ...audios.value, [cid]: { blob, url: URL.createObjectURL(blob), mime } };
-    if (stream) stream.getTracks().forEach((t) => t.stop());
-    stream = null;
-  };
-  recorder.start();
-  recordingFor.value = cid;
+  demarrage = true;
+  try {
+    err.value = "";
+    msg.value = "";
+    let flux;
+    try {
+      flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      err.value = "Micro non autorisé — autorise l'accès au micro dans le navigateur.";
+      return;
+    }
+    const chunks = [];
+    // `rec` et `flux` sont propres a CET enregistrement : `onstop` tire apres
+    // « Arreter », fenetre pendant laquelle une autre ligne a pu demarrer. En lisant
+    // l'etat du module, il arretait le flux de l'AUTRE ligne et laissait le sien
+    // ouvert (#500).
+    const rec = new MediaRecorder(flux);
+    rec.ondataavailable = (e) => {
+      if (e.data && e.data.size) chunks.push(e.data);
+    };
+    rec.onstop = () => {
+      const mime = rec.mimeType || "audio/webm";
+      const blob = new Blob(chunks, { type: mime });
+      audios.value = { ...audios.value, [cid]: { blob, url: URL.createObjectURL(blob), mime } };
+      flux.getTracks().forEach((t) => t.stop());
+    };
+    rec.start();
+    recorder = rec;
+    recordingFor.value = cid;
+  } finally {
+    // Relache la garde a TOUTE sortie : sans le finally, un MediaRecorder qui leve
+    // (navigateur sans enregistreur) laisserait le bouton mort pour de bon.
+    demarrage = false;
+  }
 }
 
 function stopRec() {
