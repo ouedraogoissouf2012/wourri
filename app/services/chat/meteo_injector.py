@@ -147,6 +147,16 @@ def build_meteo_prevision(
     return (bam, fr)
 
 
+def meteo_demandee(ivr_bambara: str, ivr_fr: str) -> bool:
+    """True si l'une des deux versions porte un tag meteo a remplacer.
+
+    Expose la question « cette reponse a-t-elle besoin de la meteo ? » pour que
+    l'appelant puisse ne la CHARGER que dans ce cas (issue #538), sans avoir a
+    connaitre le nom des tags.
+    """
+    return "{{METEO_CONTEXTUEL}}" in ivr_bambara or "{{METEO_FR}}" in ivr_fr
+
+
 def inject_meteo(
     ivr_bambara: str,
     ivr_fr: str,
@@ -173,9 +183,7 @@ def inject_meteo(
     Returns:
         Tuple (bambara, fr) avec tags remplaces (ou inchanges si pas de tag).
     """
-    has_bam_tag = "{{METEO_CONTEXTUEL}}" in ivr_bambara
-    has_fr_tag = "{{METEO_FR}}" in ivr_fr
-    if not has_bam_tag and not has_fr_tag:
+    if not meteo_demandee(ivr_bambara, ivr_fr):
         return ivr_bambara, ivr_fr
 
     # Import local (ne charge `app.data.calendrier_agricole` que si necessaire)

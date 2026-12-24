@@ -26,6 +26,7 @@ from typing import Optional
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
 from app.services.chat.nlu_preprocessor import NLUResult
+from app.services.chat.weather_access import WeatherSource, resolve_weather
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ class FrenchHandler:
     async def process(
         self,
         nlu: NLUResult,
-        weather_data: dict | None,
+        weather_data: WeatherSource,
         city: str,
         include_audio: bool,
         language: Language,
@@ -136,9 +137,11 @@ class FrenchHandler:
         from app.services.deepseek import chat_with_deepseek
         from app.services.tts_french import synthesize_french
 
+        # Le system prompt EMBARQUE la meteo (deepseek.py:48-55) : chargement
+        # effectif ici, et nulle part avant (issue #538).
         response_text = await chat_with_deepseek(
             message=nlu.message_for_deepseek,
-            weather_data=weather_data,
+            weather_data=await resolve_weather(weather_data),
             language=Language.FRENCH,
             user_id=user_id,
         )

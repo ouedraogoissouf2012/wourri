@@ -27,8 +27,9 @@ from typing import Optional
 from app.data.calendrier_agricole import get_conseil_saisonnier
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
-from app.services.chat.meteo_injector import inject_meteo
+from app.services.chat.meteo_injector import inject_meteo, meteo_demandee
 from app.services.chat.nlu_preprocessor import ACTION_TO_INTENT, NLUResult
+from app.services.chat.weather_access import WeatherSource, resolve_weather
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ async def _synthesize_dioula(text: str) -> Optional[str]:
 async def try_ivr_exact(
     nlu: NLUResult,
     city: str,
-    weather_data: dict | None,
+    weather_data: WeatherSource,
     include_audio: bool,
     language: Language,
 ) -> Optional[ChatResult]:
@@ -128,8 +129,13 @@ async def try_ivr_exact(
     ivr_bambara = result["reponse_bambara"]
     ivr_fr = result.get("reponse_fr", "")
 
-    # Remplacer {{METEO_CONTEXTUEL}} (bam) et {{METEO_FR}} (fr)
-    ivr_bambara, ivr_fr = inject_meteo(ivr_bambara, ivr_fr, weather_data, city)
+    # Remplacer {{METEO_CONTEXTUEL}} (bam) et {{METEO_FR}} (fr).
+    # La meteo n'est CHARGEE que si la reponse servie porte un tag (issue
+    # #538) : 193 entrees de corpus sur 197 n'en ont aucun.
+    if meteo_demandee(ivr_bambara, ivr_fr):
+        ivr_bambara, ivr_fr = inject_meteo(
+            ivr_bambara, ivr_fr, await resolve_weather(weather_data), city,
+        )
 
     # Securite : effacer tags residuels
     ivr_bambara = re.sub(r"\{\{[^}]+\}\}", "", ivr_bambara).strip()

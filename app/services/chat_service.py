@@ -125,9 +125,14 @@ class ChatService:
             # un prefixe technique — illisible pour lui.
             nlu.message_original = message
 
-            # Etape 3 : meteo
-            from app.services.weather import get_weather
-            weather_data = await get_weather(city)
+            # Etape 3 : acces a la meteo — PARESSEUX (issue #538).
+            # L'appel reseau (jusqu'a 5 s hors cache) n'a lieu qu'au premier
+            # point de la cascade qui lit vraiment la donnee : une entree de
+            # corpus sans tag meteo, une question de date ou une escalade n'en
+            # declenchent aucun. La donnee reste chargee UNE SEULE FOIS par
+            # requete et partagee par tous ses lecteurs.
+            from app.services.chat.weather_access import lazy_weather
+            weather_data = lazy_weather(city)
 
             # Etape 4 : dispatch via Strategy Pattern
             from app.services.chat.handlers import HANDLERS
