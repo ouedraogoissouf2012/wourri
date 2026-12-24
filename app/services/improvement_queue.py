@@ -10,6 +10,9 @@ décision perdue dans 194 paires de décisions simultanées sur 200 — un worke
 pas ces écritures, FastAPI exécutant les gestionnaires `def` dans un pool de fils.
 - C'est un verrou DE PROCESSUS : il ne protège RIEN à N > 1 workers (voir le commentaire
   #520 de Dockerfile.prod). Passer à N > 1 exige d'abord de sortir la file du fichier.
+- Un envoi de fichier ajoute PAR LOT (`enqueue_improvement_tasks`, #659) : les empreintes sont
+  lues une fois et tout l'envoi tient sous UNE prise, au lieu d'une relecture complète et d'une
+  prise par ligne.
 - La boucle d'événements ne doit jamais l'attendre : un appelant `async` passe par
   `asyncio.to_thread`. Pris depuis une boucle, le module le journalise (sans lever).
 - Une ligne illisible est comptée et journalisée, jamais ignorée en silence ; les
@@ -154,6 +157,14 @@ def existing_fingerprints(*, language: str, path=None) -> set[str]:
     return fps
 
 
+def _empreinte(lang: str, extra: dict, excerpt) -> str:
+    """L'empreinte de dédoublonnage d'une tâche, depuis ses textes."""
+    ext = extra.get("external_id")
+    return content_fingerprint(language=lang, text_fr=str(extra.get("text_fr") or ""),
+                               text_local=str(extra.get("text_local") or excerpt or ""),
+                               external_id=ext if isinstance(ext, str) else None)
+
+
 def enqueue_improvement_task(
     *,
     intent: str | None,
@@ -169,25 +180,57 @@ def enqueue_improvement_task(
     """Ajoute une tâche Bronze. Ne lève jamais."""
     lang = (language or "dyu").strip().lower()
     extra = dict(extra or {})
-    text_local = str(extra.get("text_local") or excerpt or "")
-    text_fr = str(extra.get("text_fr") or "")
-    external_id = extra.get("external_id")
-    fp = content_fingerprint(
-        language=lang,
-        text_local=text_local,
-        text_fr=text_fr,
-        external_id=external_id if isinstance(external_id, str) else None,
-    )
+    fp = _empreinte(lang, extra, excerpt)
 
     with _verrou():  # dédoublonnage et ajout : une seule section, sinon deux doublons passent
         return _ajouter(lang, fp, intent=intent, source=source, cultures=cultures, excerpt=excerpt,
                         user_anon=user_anon, path=path, extra=extra, skip_if_duplicate=skip_if_duplicate)
 
 
+def enqueue_improvement_tasks(taches: list[dict], *, language: str = "dyu", path=None,
+                              skip_if_duplicate: bool = False) -> list[dict]:
+    """Ajoute PLUSIEURS tâches Bronze sous UNE SEULE prise du verrou (#659). Ne lève jamais.
+
+    Un envoi de fichier passait par `enqueue_improvement_task` ligne par ligne : avec
+    `skip_if_duplicate`, chaque appel relisait et décodait TOUTE la file pour une seule
+    ligne à ajouter. Le coût croissait comme (lignes envoyées × taille de la file), et
+    l'envoi prenait et relâchait le verrou une fois par ligne — les décisions de
+    l'atelier s'intercalaient, mais chacune attendait la ligne en cours. Ici les
+    empreintes sont lues UNE fois et prêtées à chaque ajout : le coût devient
+    (lignes envoyées + taille de la file), sous une seule prise.
+
+    UNE prise pour tout l'envoi, pas une par tranche : découper réintroduirait une
+    relecture par tranche, et entre deux tranches un doublon d'une tranche suivante
+    pourrait entrer. L'atelier attend donc l'envoi entier, mais bien moins longtemps que
+    les N attentes précédentes, puisque la relecture — qui domine le coût — n'a plus
+    lieu qu'une fois. Si cette attente devenait trop longue, la réponse est de sortir la
+    file du fichier (voir l'en-tête du module), pas de la découper.
+
+    Chaque `tache` porte les clés de `enqueue_improvement_task` : intent, source,
+    cultures, excerpt, user_anon, extra. Rend un résultat par tâche, dans l'ordre, au
+    même format — c'est le même ajout, le même garde PII, la même forme de tâche.
+    """
+    lang = (language or "dyu").strip().lower()
+    with _verrou():
+        vues = existing_fingerprints(language=lang, path=path) if skip_if_duplicate else set()
+        resultats = []
+        for t in taches:
+            extra = dict(t.get("extra") or {})
+            resultats.append(_ajouter(
+                lang, _empreinte(lang, extra, t.get("excerpt")), intent=t.get("intent"),
+                source=t.get("source"), cultures=t.get("cultures"), excerpt=t.get("excerpt"),
+                user_anon=t.get("user_anon"), path=path, extra=extra,
+                skip_if_duplicate=skip_if_duplicate, vues=vues))
+        return resultats
+
+
 def _ajouter(lang, fp, *, intent, source, cultures, excerpt, user_anon, path, extra,
-             skip_if_duplicate) -> dict:
+             skip_if_duplicate, vues: set | None = None) -> dict:
+    # `vues` : les empreintes déjà en file, lues UNE fois par l'appelant pour tout un
+    # envoi (#659). Sans elle, chaque ajout relit TOUT le fichier pour une seule ligne.
     if skip_if_duplicate:
-        if fp in existing_fingerprints(language=lang, path=path):
+        connues = existing_fingerprints(language=lang, path=path) if vues is None else vues
+        if fp in connues:
             return {"ok": True, "duplicate": True, "fingerprint": fp}
 
     task = {
@@ -214,6 +257,8 @@ def _ajouter(lang, fp, *, intent, source, cultures, excerpt, user_anon, path, ex
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("a", encoding="utf-8") as fh:
             fh.write(dumped + "\n")
+        if vues is not None:
+            vues.add(fp)  # un doublon DANS le même envoi reste un doublon
         logger.info(
             "[LQE] Bronze lang=%s intent=%s path=%s",
             task["language"],

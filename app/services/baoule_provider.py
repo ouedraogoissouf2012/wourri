@@ -10,7 +10,7 @@ import logging
 from typing import Any
 
 from app.data.lqe_languages import BAOULE_CODE
-from app.services.improvement_queue import enqueue_improvement_task
+from app.services.improvement_queue import enqueue_improvement_tasks
 
 logger = logging.getLogger(__name__)
 
@@ -84,25 +84,32 @@ def ingest_baoule_json(
 
     tasks = []
     skipped_dup = 0
-    for ent in entries:
-        excerpt = ent["text_local"]
-        result = enqueue_improvement_task(
-            intent=ent.get("intent"),
-            source="provider_upload",
-            cultures=ent.get("cultures") or [],
-            excerpt=excerpt,
-            user_anon=provider_id,
-            path=path,
-            language=BAOULE_CODE,
-            skip_if_duplicate=True,
-            extra={
-                "text_fr": ent["text_fr"],
-                "text_local": ent["text_local"],
-                "external_id": ent.get("external_id"),
-                "region": ent.get("region"),
-                "notes": ent.get("notes"),
-            },
-        )
+    # Un envoi = UN ajout par lot : ligne par ligne, chaque appel relisait toute la file
+    # pour une seule ligne (coût lignes × taille de la file) et prenait le verrou autant
+    # de fois (#659).
+    resultats = enqueue_improvement_tasks(
+        [
+            {
+                "intent": ent.get("intent"),
+                "source": "provider_upload",
+                "cultures": ent.get("cultures") or [],
+                "excerpt": ent["text_local"],
+                "user_anon": provider_id,
+                "extra": {
+                    "text_fr": ent["text_fr"],
+                    "text_local": ent["text_local"],
+                    "external_id": ent.get("external_id"),
+                    "region": ent.get("region"),
+                    "notes": ent.get("notes"),
+                },
+            }
+            for ent in entries
+        ],
+        path=path,
+        language=BAOULE_CODE,
+        skip_if_duplicate=True,
+    )
+    for result in resultats:
         if result.get("duplicate"):
             skipped_dup += 1
             continue
