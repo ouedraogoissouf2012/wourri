@@ -98,6 +98,7 @@ class MediaRecorderDiffere {
 }
 
 let pistes; // une MediaStreamTrack par flux ouvert, dans l'ordre d'ouverture
+let urls; // compteur d'Object URL creees, pour en donner une distincte a chaque extrait
 let getUserMedia;
 let attentes; // resolveurs des getUserMedia en vol (mode differe)
 
@@ -157,7 +158,11 @@ describe("RequestsView — cycle micro", () => {
       configurable: true, writable: true, value: { getUserMedia },
     });
     vi.stubGlobal("MediaRecorder", MediaRecorderDiffere);
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:extrait");
+    // Une URL DISTINCTE par extrait : sans cela on ne peut pas verifier QUELLE URL
+    // est revoquee, seulement qu'il y en a eu une.
+    urls = 0;
+    vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:extrait-${++urls}`);
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -232,6 +237,99 @@ describe("RequestsView — cycle micro", () => {
 
     expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
     expect(w.findAll("audio")).toHaveLength(2);
+  });
+
+  // --- demontage (#674) ---
+  //
+  // Quitter l'ecran est un TROISIEME chemin, distinct du cycle ci-dessus : l'ecran
+  // disparait, mais le micro et les rappels de MediaRecorder, eux, survivent. Le double
+  // differe est indispensable ici — avec un double synchrone, le `onstop` « encore en
+  // vol » au moment du demontage n'existe tout simplement pas (lecon de #634 et #500).
+
+  /** Enregistre une demande jusqu'a l'extrait pret. */
+  async function enregistrerEtArreter(w, cid) {
+    await boutonEnregistrer(w, cid).trigger("click");
+    await flushPromises();
+    await boutonArreter(w).trigger("click");
+    MediaRecorderDiffere.instances[MediaRecorderDiffere.instances.length - 1].tirer();
+    await flushPromises();
+  }
+
+  it("demontage PENDANT un enregistrement : micro relache, aucun extrait fabrique", async () => {
+    const w = await monter([MOT]);
+    await boutonEnregistrer(w, "TEMPS_METEO").trigger("click");
+    await flushPromises();
+
+    w.unmount();
+    MediaRecorderDiffere.instances[0].tirer(); // les rappels tirent apres le demontage
+    await flushPromises();
+
+    expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
+    // On ne fabrique pas un extrait que plus personne ne verra, et dont l'URL ne
+    // serait jamais revoquee.
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it("demontage pendant l'attente du micro : le flux obtenu ensuite est relache", async () => {
+    microEnAttente();
+    const w = await monter([MOT]);
+    boutonEnregistrer(w, "TEMPS_METEO").trigger("click");
+
+    w.unmount();
+    await servirLeMicro(); // getUserMedia rend la main APRES le demontage
+
+    expect(pistes, "le flux a bien ete obtenu").toHaveLength(1);
+    expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
+    expect(MediaRecorderDiffere.instances).toHaveLength(0);
+  });
+
+  it("demontage apres « Arreter », onstop encore en vol : aucune URL orpheline", async () => {
+    const w = await monter([MOT]);
+    await boutonEnregistrer(w, "TEMPS_METEO").trigger("click");
+    await flushPromises();
+    await boutonArreter(w).trigger("click"); // etat « inactive », evenements en vol
+
+    w.unmount();
+    MediaRecorderDiffere.instances[0].tirer();
+    await flushPromises();
+
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+    expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
+  });
+
+  it("demontage avec des extraits prets : toutes leurs URL sont revoquees", async () => {
+    const w = await monter([MOT, PHRASE]);
+    await enregistrerEtArreter(w, "TEMPS_METEO");
+    await enregistrerEtArreter(w, "cacao_001");
+    expect(w.findAll("audio")).toHaveLength(2);
+
+    w.unmount();
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:extrait-1");
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:extrait-2");
+    expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
+  });
+
+  it("« Refaire » revoque l'URL de l'extrait abandonne", async () => {
+    // L'ecran est fait pour enchainer : sans revocation, un blob par essai reste en
+    // memoire jusqu'a la fermeture de l'onglet.
+    const w = await monter([MOT]);
+    await enregistrerEtArreter(w, "TEMPS_METEO");
+
+    await w.findAll("button").find((b) => b.text().includes("Refaire")).trigger("click");
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:extrait-1");
+  });
+
+  it("un envoi reussi revoque l'URL de l'extrait consomme", async () => {
+    const w = await monter([MOT]);
+    await enregistrerEtArreter(w, "TEMPS_METEO");
+
+    await w.findAll("button").find((b) => b.text().includes("Produire")).trigger("click");
+    await flushPromises();
+
+    expect(w.text()).toContain("Envoyé");
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:extrait-1");
   });
 
   it("MediaRecorder qui leve : le flux obtenu est relache, le bouton n'est pas mort", async () => {

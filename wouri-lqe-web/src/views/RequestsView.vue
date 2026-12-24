@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { api } from "../api.js";
 import NavBar from "../components/NavBar.vue";
@@ -20,6 +20,10 @@ const msg = ref("");
 const err = ref("");
 let recorder = null;       // l'enregistreur en cours, pour « Arreter »
 let demarrage = false;     // garde anti-re-entrance de startRec (await getUserMedia)
+// Le flux de l'enregistrement en cours, pour le demontage SEULEMENT : `rec.onstop`
+// arrete le sien, pris en portee de fermeture (#500), et ne doit pas lire cet etat.
+let fluxCourant = null;
+let demonte = false;       // l'ecran a disparu : ne plus rien ouvrir ni fabriquer
 
 async function load() {
   const d = await api("/assignments");
@@ -39,7 +43,7 @@ async function startRec(cid) {
   // Garde synchrone AVANT l'await : le bouton de la ligne reste rendu pendant
   // getUserMedia (`recordingFor` n'est pose qu'apres), un double-clic ouvrirait un
   // 2e flux micro orphelin. Meme garde que DictationView, via useEnregistreur.
-  if (demarrage) return;
+  if (demonte || demarrage) return;
   // Un seul enregistrement a la fois : le bouton « Enregistrer » des AUTRES lignes
   // reste affiche, et `recorder` est partage par toute la liste. Sans ce refus, un
   // clic sur une 2e demande laissait le micro de la 1re ouvert et perdait son
@@ -59,6 +63,12 @@ async function startRec(cid) {
       err.value = MESSAGE_MICRO_REFUSE;
       return;
     }
+    if (demonte) {
+      // getUserMedia a rendu la main apres le demontage : le micro est ouvert et
+      // personne ne le fermera.
+      flux.getTracks().forEach((t) => t.stop());
+      return;
+    }
     try {
       const chunks = [];
       // `rec` et `flux` sont propres a CET enregistrement : `onstop` tire apres
@@ -74,9 +84,11 @@ async function startRec(cid) {
         const blob = new Blob(chunks, { type: mime });
         audios.value = { ...audios.value, [cid]: { blob, url: URL.createObjectURL(blob), mime } };
         flux.getTracks().forEach((t) => t.stop());
+        if (fluxCourant === flux) fluxCourant = null;
       };
       rec.start();
       recorder = rec;
+      fluxCourant = flux;
       recordingFor.value = cid;
     } catch {
       // Le micro EST deja ouvert : tout ce qui leve ici (navigateur sans
@@ -99,11 +111,39 @@ function stopRec() {
   recordingFor.value = null;
 }
 
+/** Revoque l'Object URL d'un extrait avant d'en perdre la reference : sans cela le blob
+ *  reste en memoire jusqu'a la fermeture de l'onglet, et cet ecran est fait pour
+ *  enchainer les enregistrements (#674). */
+function oublier(cid) {
+  const extrait = audios.value[cid];
+  if (extrait && extrait.url) URL.revokeObjectURL(extrait.url);
+}
+
 function redo(cid) {
+  oublier(cid);
   const a = { ...audios.value };
   delete a[cid];
   audios.value = a;
 }
+
+// L'ecran disparait, mais le micro et les rappels de MediaRecorder lui survivent. Meme
+// discipline que useEnregistreur (useEnregistreur.js:88-102), que cet ecran ne peut pas
+// consommer tel quel : le composable ne porte QU'UN extrait a la fois, alors qu'ici le
+// locuteur enregistre plusieurs demandes avant de les produire (`audios` par concept).
+onUnmounted(() => {
+  demonte = true;
+  if (recorder) {
+    // Inconditionnel, et AVANT stop() : stop() passe a « inactive » tout de suite mais
+    // onstop tire plus tard — apres « Arreter » il serait encore en vol et creerait une
+    // Object URL que plus personne ne revoquerait.
+    recorder.ondataavailable = null;
+    recorder.onstop = null;
+    if (recorder.state !== "inactive") recorder.stop();
+  }
+  if (fluxCourant) fluxCourant.getTracks().forEach((t) => t.stop());
+  fluxCourant = null;
+  Object.keys(audios.value).forEach(oublier);
+});
 
 async function produce(a) {
   err.value = "";
