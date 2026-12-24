@@ -110,7 +110,7 @@ async def try_ivr_exact(
     """
     # Backend corpus unique : pgvector (ADR-0008 Phase E terminée, #203 —
     # la façade multi-backend et Chroma ont été retirés).
-    from app.services.corpus_service import chercher_reponse_ivr, get_phrases_for_intent
+    from app.services.corpus_service import chercher_reponse_ivr
 
     # Ordre du NLU : première culture citée en tête (ADR-0041). Toute la liste est
     # transmise au corpus, qui sert la culture suivante quand la première n'a pas
@@ -207,19 +207,14 @@ async def try_ivr_exact(
             ivr_bambara, ivr_fr, language,
         )
 
-    # Phrases attestees (pour meta). Deux requetes SQL synchrones
-    # (`corpus_service.get_phrases_for_intent`, via `engine.connect()`) : comme
-    # l'embedding ci-dessus, elles sortent de la boucle d'evenements (#644,
-    # 3e occurrence apres #193 et #622). Sans `to_thread`, le processus unique
-    # ne servait personne pendant ces requetes — ni un autre agriculteur, ni
-    # l'atelier du locuteur, ni le controle de sante.
-    try:
-        phrases_att = await asyncio.to_thread(
-            get_phrases_for_intent, nlu.intent, cultures,
-        )
-    except Exception:
-        phrases_att = []
-
+    # Les phrases attestees ne sont PLUS lues ici (issue #532). Deux requetes
+    # SQL par reponse IVR exacte alimentaient `meta["phrases_attestees"]`, une
+    # cle qu'aucun lecteur n'a jamais lue — et qui, depuis #528, pouvait decrire
+    # une AUTRE entree que celle servie : `get_phrases_for_intent` prend la
+    # premiere entree intent + culture, sans la question, alors que l'entree
+    # servie est choisie PAR la question. La table `corpus_phrases_attestees`,
+    # elle, reste utile et intacte : elle alimente le texte embarque des
+    # embeddings (`corpus_service.py:408-411`).
     return ChatResult(
         # response = FR par contrat (cf. #167). Fallback bambara uniquement si
         # l'entree corpus n'a pas reponse_fr (aucune actuellement, garde-fou) —
@@ -235,7 +230,6 @@ async def try_ivr_exact(
             "intent": nlu.intent,
             "cultures": cultures,
             "source": "ivr_exact",
-            "phrases_attestees": [p["text"] for p in phrases_att[:3]] if phrases_att else [],
         },
     )
 
