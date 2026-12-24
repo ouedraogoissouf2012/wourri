@@ -29,6 +29,7 @@ from typing import Optional
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
 from app.services.chat.nlu_preprocessor import NLUResult
+from app.services.chat.weather_access import WeatherSource
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ class DioulaHandler:
     async def process(
         self,
         nlu: NLUResult,
-        weather_data: dict | None,
+        weather_data: WeatherSource,
         city: str,
         include_audio: bool,
         language: Language,

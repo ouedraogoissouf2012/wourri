@@ -19,6 +19,7 @@ from typing import Optional, Protocol
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
 from app.services.chat.nlu_preprocessor import NLUResult
+from app.services.chat.weather_access import WeatherSource
 
 
 class LanguageHandler(Protocol):
@@ -36,7 +37,11 @@ class LanguageHandler(Protocol):
     selon le handler) :
       - `nlu` : resultat preprocessing NLU (`message_for_deepseek`, `intent`,
         `concepts`)
-      - `weather_data` : donnees meteo de la ville detectee (peut etre None)
+      - `weather_data` : ACCES a la meteo de la ville detectee (issue #538).
+        Un `dict`/`None` deja resolu reste accepte ; `ChatService.process`
+        transmet un acces paresseux, que chaque point de consommation resout
+        par `weather_access.resolve_weather`. Un handler qui n'exploite pas la
+        meteo n'a rien a faire : aucun appel reseau n'a lieu.
       - `city` : ville detectee ou fallback "Abidjan"
       - `include_audio` : si True, genere un audio TTS dans la langue cible
       - `language` : enum Language demande (utilise pour le champ
@@ -48,7 +53,7 @@ class LanguageHandler(Protocol):
     async def process(
         self,
         nlu: NLUResult,
-        weather_data: dict | None,
+        weather_data: WeatherSource,
         city: str,
         include_audio: bool,
         language: Language,

@@ -29,6 +29,7 @@ from typing import Optional
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
 from app.services.chat.nlu_preprocessor import NLUResult
+from app.services.chat.weather_access import WeatherSource, resolve_weather
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ async def _synthesize_dioula(text: str) -> Optional[str]:
 
 async def build_meteo_response(
     nlu: NLUResult,
-    weather_data: dict | None,
+    weather_data: WeatherSource,
     city: str,
     include_audio: bool,
     language: Language,
@@ -97,10 +98,14 @@ async def build_meteo_response(
         bam, fr = build_meteo_prevision(forecast, city)
         source = "meteo_prevision"
     else:
-        if not weather_data:
+        # Chargement effectif ICI (issue #538) : la branche « demain » ci-dessus
+        # n'a pas besoin de la météo actuelle, et l'horizon lointain a déjà
+        # rendu la main sans rien lire.
+        meteo_actuelle = await resolve_weather(weather_data)
+        if not meteo_actuelle:
             logger.info("[MÉTÉO] Météo actuelle indisponible pour %s → fallback", city)
             return None
-        bam, fr = build_meteo_bambara(weather_data, city)
+        bam, fr = build_meteo_bambara(meteo_actuelle, city)
         source = "meteo_actuel"
 
     # Audio dans la langue demandée : Piper FR pour FRENCH (sinon on servirait du

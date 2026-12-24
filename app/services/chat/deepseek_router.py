@@ -21,6 +21,7 @@ from typing import Optional
 from app.models.schemas import Language
 from app.services.chat._types import ChatResult
 from app.services.chat.nlu_preprocessor import NLUResult
+from app.services.chat.weather_access import WeatherSource, resolve_weather
 
 
 logger = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 async def try_deepseek_dioula(
     nlu: NLUResult,
-    weather_data: dict | None,
+    weather_data: WeatherSource,
     city: str,
     include_audio: bool,
     language: Language,
@@ -46,9 +47,11 @@ async def try_deepseek_dioula(
 
     logger.info("[DeepSeek] fallback dioula (intent=%s)", nlu.intent)
 
+    # Le system prompt EMBARQUE la meteo (deepseek.py:48-55) : elle est donc
+    # bien exploitee sur ce chemin, et doit etre chargee avant l'appel (#538).
     deepseek_response = await chat_with_deepseek(
         message=nlu.message_for_deepseek,
-        weather_data=weather_data,
+        weather_data=await resolve_weather(weather_data),
         language=Language.DIOULA,
         user_id=user_id,
     )
@@ -72,7 +75,7 @@ async def try_deepseek_dioula(
 
 async def try_deepseek_french(
     nlu: NLUResult,
-    weather_data: dict | None,
+    weather_data: WeatherSource,
     city: str,
     include_audio: bool,
     language: Language,
