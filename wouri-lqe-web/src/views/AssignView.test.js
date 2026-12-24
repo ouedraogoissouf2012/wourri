@@ -125,12 +125,12 @@ describe("AssignView — assignation par lot", () => {
     expect(w.text()).toContain("0 sélectionné(s)"); // et la selection repartie a zero
   });
 
-  // Test de caracterisation : il fige le comportement REEL, pas l'intention.
-  // Bug produit mis au jour par cette suite — assign() pose msg (AssignView.vue:78)
-  // puis appelle loadMissing() qui le remet a "" (AssignView.vue:37) avant tout rendu.
-  // L'operateur n'a donc aucun retour sur son lot. Correction hors perimetre de #492 :
-  // ce test devra etre inverse le jour ou le bug sera corrige.
-  it("ne montre AUCUN compte-rendu apres un lot reussi (bug connu, msg efface)", async () => {
+  // Non-regression de #499 / #503 (meme defaut, un seul endroit) : le test de
+  // caracterisation ajoute en PR #498 figeait le bug — assign() posait msg, puis
+  // loadMissing() le remettait a "" avant tout rendu de Vue, donc l'operateur ne
+  // voyait JAMAIS combien de concepts etaient partis. Il est ici inverse : le
+  // compte-rendu doit survivre au rechargement de la liste.
+  it("montre le compte-rendu du lot, qui survit au rechargement de la liste", async () => {
     const w = await mountAdmin();
 
     await btn(w, "Tout cocher").trigger("click");
@@ -138,7 +138,7 @@ describe("AssignView — assignation par lot", () => {
     await flushPromises();
 
     expect(assignPost().body.concept_ids).toHaveLength(3); // le lot est bien parti
-    expect(w.text()).not.toContain("Assignés:"); // ... mais rien ne le dit a l'ecran
+    expect(w.text()).toContain("Assignés: 3 · déjà: 0 · ignorés: 0"); // ... et l'ecran le dit
   });
 
   it("n'envoie que les concepts effectivement coches", async () => {

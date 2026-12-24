@@ -131,8 +131,13 @@ async function assign() {
           catalogue: catalogue.value,
         }),
     });
-    msg.value = `Assignés: ${r.assigned} · déjà: ${r.already} · ignorés: ${r.skipped.length}`;
+    // Le compte-rendu se pose APRES le rechargement, jamais avant : loadMissing()
+    // remet msg a "" et s'execute jusqu'a son premier await sans rendre la main a
+    // Vue — pose avant, le message etait efface avant d'etre peint une seule fois
+    // (#499, #503). Si le rechargement echoue, err le dit et le compte-rendu reste :
+    // le lot est bien parti, l'operateur doit le savoir.
     await loadMissing();
+    msg.value = `Assignés: ${r.assigned} · déjà: ${r.already} · ignorés: ${r.skipped.length}`;
   } catch (e) {
     err.value = String(e.message || e);
   }
