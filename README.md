@@ -34,7 +34,6 @@ wouri-api/
 │   │   ├── weather.py       # /api/weather/ - Meteo
 │   │   ├── tts.py           # /api/tts/ - Text-to-Speech
 │   │   ├── stt.py           # /api/stt/ - Speech-to-Text
-│   │   └── rag.py           # /api/rag/ - Knowledge base
 │   └── services/
 │       ├── deepseek.py      # Service IA DeepSeek
 │       ├── weather.py       # Service meteo Open-Meteo
@@ -42,7 +41,6 @@ wouri-api/
 │       ├── tts_french.py    # TTS Francais (Piper, voix locale)
 │       ├── tts_ivoirian.py  # TTS Multi-langues ivoiriennes (NOUVEAU)
 │       ├── stt_whisper.py   # STT Whisper
-│       └── rag_knowledge.py # RAG connaissances agricoles
 ├── modeles_manuels/         # Modeles ML (~1.5 GB total)
 ├── static/audio/            # Fichiers audio generes
 ├── templates/               # Templates HTML
@@ -93,7 +91,7 @@ python telecharger_modeles.py
 | facebook/mms-tts-dnj | ~139 MB | TTS Dan/Yacouba |
 | facebook/mms-tts-wob | ~139 MB | TTS Wobe |
 | facebook/nllb-200-distilled-600M | ~600 MB | Traduction FR→Bambara |
-| paraphrase-multilingual-MiniLM-L12-v2 | ~470 MB | RAG embeddings |
+| paraphrase-multilingual-MiniLM-L12-v2 | ~470 MB | Recherche vectorielle du corpus IVR |
 
 ### 5. Installer ffmpeg
 
@@ -425,22 +423,6 @@ Liste des langues supportees pour la transcription.
 
 ---
 
-### RAG (Knowledge Base)
-
-#### POST /api/rag/search
-
-Rechercher dans la base de connaissances agricoles.
-
-**Request:**
-```json
-{
-  "query": "culture du cacao",
-  "top_k": 5
-}
-```
-
----
-
 ## Services
 
 ### 1. DeepSeek (deepseek.py)
@@ -530,12 +512,6 @@ Service meteo avec Open-Meteo (gratuit, pas de cle API).
 **Fonctions:**
 - `get_weather(city)` - Obtenir meteo d'une ville
 - `generate_farming_advice(temperature, precipitation, weather_code)` - Conseil agricole du champ `advice` (API REST uniquement, cf. #530)
-
-### 6. RAG Knowledge (rag_knowledge.py)
-
-Base de connaissances agricoles avec Sentence Transformers.
-
-**Modele:** `paraphrase-multilingual-MiniLM-L12-v2`
 
 ---
 

@@ -60,9 +60,23 @@ class TestHealthEndpoint:
         services = data["services"]
         # Clés historiques attendues
         for key in ("deepseek", "weather", "tts_french", "tts_bambara",
-                    "stt_whisper", "rag_knowledge"):
+                    "stt_whisper"):
             assert key in services, f"Clé manquante dans services: {key}"
         assert "asr_nemo" not in services
+        # #529 : le RAG jamais câblé a été retiré. /health ne doit plus
+        # annoncer une capacité qui n'existe pas.
+        assert "rag_knowledge" not in services
+
+    def test_les_routes_rag_ont_disparu(self, client):
+        """#529 : plus aucune route `/api/rag/*` n'est exposée.
+
+        La base de connaissances était une liste en RAM, vide à chaque
+        démarrage, et `POST /api/rag/add` acceptait un texte arbitraire : une
+        porte d'entrée pour du contenu que personne n'a validé.
+        """
+        chemins = {getattr(route, "path", "") for route in client.app.routes}
+        assert not [c for c in chemins if c.startswith("/api/rag")]
+        assert client.get("/api/rag/status").status_code == 404
 
     def test_health_models_block_structure(self, client):
         """Le bloc `models` a la structure attendue."""

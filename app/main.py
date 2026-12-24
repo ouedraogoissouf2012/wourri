@@ -18,11 +18,10 @@ import psutil
 from app.core.logging_config import setup_logging
 from app.config import get_settings
 from app.middleware.admin_metrics import AdminMetricsMiddleware
-from app.routers import weather, chat, tts, stt, rag, asr, feedback, admin
+from app.routers import weather, chat, tts, stt, asr, feedback, admin
 from app.services.deepseek import check_deepseek_status
 from app.services.tts_bambara import check_models_status
 from app.services.stt_whisper import check_whisper_status
-from app.services.rag_knowledge import check_rag_status
 from app.services.model_registry import registry
 from app.data.cities import get_all_cities
 
@@ -333,7 +332,6 @@ from app.routers import demo
 app.include_router(demo.router)
 app.include_router(tts.router)
 app.include_router(stt.router)
-app.include_router(rag.router)
 app.include_router(asr.router)
 app.include_router(feedback.router)
 # Router admin opérateur (Phase D : /admin/corpus-divergence-report)
@@ -376,7 +374,6 @@ async def health():
     deepseek_ok = await check_deepseek_status()
     hf_status = check_models_status()
     whisper_status = check_whisper_status()
-    rag_status = check_rag_status()
 
     # Observabilité ML (ADR-0011 Phase 4)
     loaded_keys = sorted(registry.list_loaded())
@@ -392,7 +389,6 @@ async def health():
             "tts_french": True,  # Piper est embarque dans l image
             "tts_bambara": hf_status,
             "stt_whisper": whisper_status,
-            "rag_knowledge": rag_status
         },
         "models": {
             "registry": {
@@ -421,7 +417,6 @@ async def api_info():
             "stt": "/api/stt/transcribe",
             "asr": "/api/asr/transcribe",
             "asr_translate": "/api/asr/transcribe-and-translate",
-            "rag": "/api/rag/search",
             "translate": "/api/tts/translate",
             "cities": "/api/weather/cities/list"
         },
