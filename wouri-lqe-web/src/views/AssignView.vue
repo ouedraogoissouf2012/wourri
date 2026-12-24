@@ -131,8 +131,19 @@ async function assign() {
           catalogue: catalogue.value,
         }),
     });
-    msg.value = `Assignés: ${r.assigned} · déjà: ${r.already} · ignorés: ${r.skipped.length}`;
-    await loadMissing();
+    const bilan = `Assignés: ${r.assigned} · déjà: ${r.already} · ignorés: ${r.skipped.length}`;
+    try {
+      await loadMissing();
+    } finally {
+      // Le compte-rendu se pose APRES le rechargement, jamais avant : loadMissing()
+      // remet msg a "" et s'execute jusqu'a son premier await sans rendre la main a
+      // Vue — pose avant, le message etait efface avant d'etre peint une seule fois
+      // (#499, #503).
+      // Et dans un `finally`, donc sur TOUS les chemins : le POST a reussi, le lot est
+      // parti. Si le rechargement echoue, err le dit et le compte-rendu reste — sinon
+      // l'operateur relance le lot en croyant avoir tout a refaire.
+      msg.value = bilan;
+    }
   } catch (e) {
     err.value = String(e.message || e);
   }
