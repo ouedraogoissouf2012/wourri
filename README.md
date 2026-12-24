@@ -37,9 +37,9 @@ wouri-api/
 │   │   └── rag.py           # /api/rag/ - Knowledge base
 │   └── services/
 │       ├── deepseek.py      # Service IA DeepSeek
-│       ├── weather.py       # Service meteo OpenWeatherMap
+│       ├── weather.py       # Service meteo Open-Meteo
 │       ├── tts_bambara.py   # TTS Bambara + Traduction
-│       ├── tts_french.py    # TTS Francais (Edge-TTS)
+│       ├── tts_french.py    # TTS Francais (Piper, voix locale)
 │       ├── tts_ivoirian.py  # TTS Multi-langues ivoiriennes (NOUVEAU)
 │       ├── stt_whisper.py   # STT Whisper
 │       └── rag_knowledge.py # RAG connaissances agricoles
@@ -472,15 +472,17 @@ Synthese vocale en Bambara et traduction.
 
 ### 3. TTS Francais (tts_french.py)
 
-Synthese vocale en francais avec Microsoft Edge-TTS.
+Synthese vocale en francais avec **Piper**, en local.
 
-**Voix disponibles:**
-- `fr-FR-DeniseNeural` (Femme, defaut)
-- `fr-FR-HenriNeural` (Homme)
-- `fr-FR-EloiseNeural` (Femme, jeune)
+Edge-TTS a ete retire : il appelait un service Microsoft en ligne. Piper
+tourne sur la machine, sans appel reseau et sans compte tiers.
+
+**Voix:** `fr_FR-tom-medium`. Le CLI `piper` vient du paquet `piper-tts` ;
+le modele est telecharge dans l'image (`Dockerfile.prod`) et designe au
+runtime par la variable d'environnement `PIPER_MODEL_FR`.
 
 **Fonctions:**
-- `synthesize_french(text)` - Generer audio MP3
+- `synthesize_french(text)` - Generer l'audio
 
 ### 4. TTS Ivoirien (tts_ivoirian.py) - NOUVEAU
 
@@ -573,7 +575,7 @@ torch>=2.0.0
 transformers>=4.35.0
 sentence-transformers>=2.2.0
 openai-whisper>=20230918
-edge-tts>=6.1.0
+piper-tts==1.6.1
 scipy>=1.11.0
 pydub>=0.25.1
 ```

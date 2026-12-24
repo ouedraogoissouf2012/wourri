@@ -389,7 +389,7 @@ async def health():
         "services": {
             "deepseek": deepseek_ok,
             "weather": True,  # Open-Meteo est toujours disponible
-            "tts_french": True,  # Edge-TTS est toujours disponible
+            "tts_french": True,  # Piper est embarque dans l image
             "tts_bambara": hf_status,
             "stt_whisper": whisper_status,
             "rag_knowledge": rag_status

@@ -45,8 +45,6 @@ class Settings(BaseSettings):
     # Open-Meteo (gratuit, pas de clé)
     openmeteo_base_url: str = "https://api.open-meteo.com/v1"
 
-    # TTS - VivienneMultilingualNeural: voix féminine plus naturelle et expressive
-    tts_french_voice: str = "fr-FR-VivienneMultilingualNeural"
     audio_output_dir: str = "static/audio"
 
     # Origines CORS autorisées en production (CSV) — lu depuis ALLOWED_ORIGINS.
