@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "issue": 49,
+  "date": "2026-08-05",
+  "status": "pending_native_validation",
+  "culture": "CULTURE_RIZ",
+  "crop_label": "riz",
+  "crop_term": "malo",
+  "crop_term_note": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase.",
+  "field_prefix_base": "RIZ",
+  "footer_label": "Wourri - Issue #49 - Brouillon, ne pas intégrer avant validation native",
+  "item_count": 11,
+  "version_b_source_prs": [],
+  "warning": "Ce formulaire présente 11 entrées riz. La VERSION A (brouillon consolidé du draft v3) est une proposition non validée, absente du corpus IVR de production. Le validateur natif dioula CI tranche entrée par entrée.",
+  "audit_basis": {
+    "mots_maliens_bannis": {
+      "karo": "→ kalo (mois) — PR #84",
+      "sugu": "→ lɔgɔ (marché) — validation native #52/#53",
+      "waati": "→ tuma (moment/temps) — validation native #51",
+      "kosɛbɛ": "→ caman (beaucoup) — corrections CI",
+      "sɛnnɛkɛla": "→ sɛnɛbaga (cultivateur/agent) — validation native"
+    },
+    "reference": "data/GRAMMAIRE_DIOULA_REGLES.md §12bis"
+  },
+  "items": [
+    {
+      "id": "riz_conseil_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "CONSEIL_PRODUCTION",
+      "french": "Plante ton riz en mai pendant la saison des pluies. Cherche une terre humide où l'eau peut rester. Plante avec 20 centimètres d'écart.",
+      "version_a": "Aw ye maa loo sɛnɛ mɛɛɛ kalo la sanjiii tuma na. Aw ye dugukoloo jiman ɲini, ji ka se ka don a la. Aw ye sɛnɛ santimɛtiri mugan mugan.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « maa », « loo », « mɛɛɛ », « sanjiii », « dugukoloo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_diagnostic_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "DIAGNOSTIC_PROBLEME",
+      "french": "Si les feuilles de riz sèchent et jaunissent, c'est une maladie. Traite les feuilles rapidement avec un produit. Appelle quelqu'un pour t'aider.",
+      "version_a": "Ni maa loo fura bɛ gɛlɛn ka wɛrɛ, bana bɛ a la. Aw ye furakɛ fara maa loo fura la joona. Aw ye mɔgɔ dɔ wele ka na i dɛmɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « maa », « loo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_diagnostic_002",
+      "culture": "CULTURE_RIZ",
+      "intent": "DIAGNOSTIC_PROBLEME",
+      "french": "Si des insectes mangent ton riz, il faut traiter. Pulvérise un produit sur le riz tous les 2 jours. Les insectes peuvent détruire le riz si on ne commence pas.",
+      "version_a": "Ni kulun bɛ maa loo dumu, furakɛ sow ka kan. Aw ye furakɛ bɔ tile fila o tile fila. Kulun bɛ halaki ni a ma daminɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « maa », « loo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_engrais_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_ENGRAIS",
+      "french": "Mets de l'engrais NPK dans la terre au moment de planter. Après 6 semaines, rajoute un peu d'urée. L'engrais fait beaucoup grossir le riz.",
+      "version_a": "Aw ye nɔgɔ NPK don dugukoloo la sɛnɛ tuma la. Lɔgɔkun wɔɔrɔ kɔ, aw ye urée fara a kan dɔɔni. Nɔgɔ bɛ maa loo ka ca caman.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « dugukoloo », « maa », « loo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_irrigation_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_IRRIGATION",
+      "french": "Le riz a besoin de beaucoup d'eau. Arrose ton champ tous les jours. Sans eau dans le premier mois, le riz mourra.",
+      "version_a": "malo b a fɛ ji caman. Aw ye ji don foroo la tile o tile. Ni ji ma sɔrɔ kalo fɔlɔ na, maa loo bɛ tɛmɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « foroo », « maa », « loo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_recolte_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_RECOLTE",
+      "french": "Le riz se récolte 3 mois après la plantation. Récolte quand les épis de riz sont bien secs et courbés. Fais-le vite avant les pluies.",
+      "version_a": "malo filɛli tuma ye kalo saba ye sɛnɛli kɔfɛ. Aw ye maa loo filɛ ni maa loo cɛɛn gɛlɛn ye ka wuli. Aw ye joona kɛ sanjiii sanni na.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « maa », « loo », « cɛɛn », « sanjiii ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_saison_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Le meilleur moment pour planter le riz c'est en mai. Les pluies arrivent à ce moment pour bien arroser. Prépare ton champ maintenant pour être prêt.",
+      "version_a": "malo sɛnɛli tuma ɲuman ye mɛɛɛ kalo ye. Sanjiii bɛ na o tuma la ka foroo ɲɛ. Aw ye foroo labɛn sisan ka kɛ ɲɔgɔn na.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « mɛɛɛ », « Sanjiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_saison_002",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Sans pluie, le riz se plante là où il y a de l eau. Plante le riz dans les bas-fonds. Après la saison des pluies, beaucoup de champs sont possibles.",
+      "version_a": "Ni sanjiii tɛ, maa loo sɛnɛ ka ɲi ji bɛ yɔrɔ. Aw ye maa loo sɛnɛ fala la ji bɛ yɔrɔ. Sanjiii tuma kɔ, foroo caman bɛ se.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « sanjiii », « maa », « loo », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_saison_seche_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Le meilleur moment pour planter le riz est en mai. La pluie arrive à ce moment pour arroser le champ. Préparez votre champ maintenant.",
+      "version_a": "Maa loo sɛnɛ tuma ɲuman ye mɛɛɛ kalo ye. Sanjiii bɛ na o tuma la ka foroo ɲɛ. Aw ye foroo labɛn sisan.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Maa », « loo », « mɛɛɛ », « Sanjiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_stockage_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_STOCKAGE",
+      "french": "Après la récolte, sèche bien ton riz au soleil chaque jour. Mets-le dans un grenier sans humidité. Le grenier doit être surélevé du sol.",
+      "version_a": "malo filɛlen kɔ, aw ye a ja tile o tile ka ɲɛ. Aw ye a don bɔn la ji tɛ yɔrɔ. bɔn ka kan ka kɛ duguma kan.",
+      "alerte_audit": "Aucun mot malien banni ni voyelle triplée détecté automatiquement. Vérifier manuellement l'ordre SOV, le sens des verbes et l'orthographe des loanwords.",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "riz_vente_001",
+      "culture": "CULTURE_RIZ",
+      "intent": "QUESTION_VENTE",
+      "french": "Le prix du riz monte après la saison des pluies. Amène ton surplus au marché. Si tu gardes ton riz, tu obtiendras plus d argent.",
+      "version_a": "Maa loo sɔngɔ ka ca sanjiii kɔ. Aw ye maa loo caya fara lɔgɔ ma. Ni i maa loo mara, i bɛ wari caman sɔrɔ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Maa », « loo », « sanjiii ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "riz = malo (attesté GRAMMAIRE_DIOULA_REGLES). Vérifiez son emploi et l'orthographe (malo, PAS maa/loo séparés) dans chaque phrase. Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    }
+  ]
+}

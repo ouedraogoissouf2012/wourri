@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "issue": 51,
+  "date": "2026-08-05",
+  "status": "pending_native_validation",
+  "culture": "CULTURE_ARACHIDE",
+  "crop_label": "arachide",
+  "crop_term": "tiga / ti ga",
+  "crop_term_note": "arachide = tiga (An Ka Taa) / ti ga (forme corpus). Vérifiez la forme retenue dans chaque phrase. (PR #70 ne couvre pas ces 4 entrées reste : mono-version VERSION A seule.)",
+  "field_prefix_base": "ARACHIDE",
+  "footer_label": "Wourri - Issue #51 - Brouillon, ne pas intégrer avant validation native",
+  "item_count": 4,
+  "version_b_source_prs": [],
+  "warning": "Ce formulaire présente 4 entrées arachide. La VERSION A (brouillon consolidé du draft v3) est une proposition non validée, absente du corpus IVR de production. Le validateur natif dioula CI tranche entrée par entrée.",
+  "audit_basis": {
+    "mots_maliens_bannis": {
+      "karo": "→ kalo (mois) — PR #84",
+      "sugu": "→ lɔgɔ (marché) — validation native #52/#53",
+      "waati": "→ tuma (moment/temps) — validation native #51",
+      "kosɛbɛ": "→ caman (beaucoup) — corrections CI",
+      "sɛnnɛkɛla": "→ sɛnɛbaga (cultivateur/agent) — validation native"
+    },
+    "reference": "data/GRAMMAIRE_DIOULA_REGLES.md §12bis"
+  },
+  "items": [
+    {
+      "id": "arachide_conseil_001",
+      "culture": "CULTURE_ARACHIDE",
+      "intent": "CONSEIL_PRODUCTION",
+      "french": "Plante tes arachides en mai pendant la saison des pluies. Cherche une terre sableuse où l'eau ne reste pas. Plante à 40 centimètres d'écart.",
+      "version_a": "Aw ye ti ga sɛnɛ mɛɛɛ kalo la sanjiii tuma na. Aw ye dugukoloo fɔlɔ ɲini, ji tɛ to a la. Sɛnɛ ka kɛ santimɛtiri bi naani naani.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « mɛɛɛ », « sanjiii », « dugukoloo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "arachide = tiga (An Ka Taa) / ti ga (forme corpus). Vérifiez la forme retenue dans chaque phrase. (PR #70 ne couvre pas ces 4 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "arachide_recolte_001",
+      "culture": "CULTURE_ARACHIDE",
+      "intent": "QUESTION_RECOLTE",
+      "french": "L'arachide se récolte 3 mois après la plantation. Arrache les plants délicatement et rapidement. Fais sécher les arachides chaque jour au soleil.",
+      "version_a": "Ti ga filɛli tuma ye kalo saba ye sɛnɛli kɔfɛ. Aw ye ti ga bɔ dugukoloo la ni fɔrɔ ye joona. Aw ye ti ga ja tile o tile ka ɲɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « dugukoloo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "arachide = tiga (An Ka Taa) / ti ga (forme corpus). Vérifiez la forme retenue dans chaque phrase. (PR #70 ne couvre pas ces 4 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "arachide_saison_001",
+      "culture": "CULTURE_ARACHIDE",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Le meilleur moment pour les arachides c'est mai-juin. La terre doit sécher rapidement après la pluie. Prépare et laboure bien ton champ dès demain.",
+      "version_a": "Ti ga sɛnɛli tuma ɲuman ye mɛ-Zuwen ye. Dugukoloo ka kan ka mɛn joona sanjiii kɔ. Aw ye foroo cɛ ka ɲɛ sini sanni.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « Dugukoloo », « sanjiii », « foroo ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "arachide = tiga (An Ka Taa) / ti ga (forme corpus). Vérifiez la forme retenue dans chaque phrase. (PR #70 ne couvre pas ces 4 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    },
+    {
+      "id": "arachide_saison_seche_001",
+      "culture": "CULTURE_ARACHIDE",
+      "intent": "QUESTION_SAISON_PLANTATION",
+      "french": "Sans pluie, l arachide ne pousse pas. Attendez la saison des pluies, en mai ou septembre. L arachide a besoin de pluie pour démarrer.",
+      "version_a": "Ni sanjiii tɛ, ti ga sɛnɛ tɛ ɲɛ. Aw ye sanjiii tuma sɔrɔ, mɛ wala sɛtanburuuu kalo. Ti ga bɛ sanjiii ye ka sɛnɛ.",
+      "alerte_audit": "Voyelles doublées/triplées non standard (orthographe à corriger) — A : « sanjiii », « sɛtanburuuu ». Vérifier aussi l'ordre SOV (verbe en fin), le sens des verbes et l'impératif pluriel « Aw ye … ».",
+      "repere_verifie": "arachide = tiga (An Ka Taa) / ti ga (forme corpus). Vérifiez la forme retenue dans chaque phrase. (PR #70 ne couvre pas ces 4 entrées reste : mono-version VERSION A seule.) Rappels : marché = lɔgɔ (PAS sugu) ; moment = tuma (PAS waati) ; beaucoup = caman (PAS kosɛbɛ) ; mois = kalo (PAS karo) ; agent = sɛnɛbaga (PAS sɛnnɛkɛla)."
+    }
+  ]
+}

@@ -97,3 +97,22 @@ export_*.py
 # serait une fuite. Ils sont crees a la main sur le serveur, jamais versionnes.
 secrets/
 !secrets/.gitkeep
+
+# ============================================
+# Issue #535 — fichiers non suivis : decisions
+# ============================================
+
+# PDF de docs/ : artefacts generes depuis les .md du meme nom, qui sont, eux,
+# versionnes. Les regenerer coute une commande ; les versionner met un binaire
+# en conflit a chaque edition du .md. (Les PDF de output/ sont differents :
+# ce sont des livrables remplissables pour le locuteur, et ils restent suivis.)
+docs/*.pdf
+
+# Audit de securite de mars 2026 : volontairement NON versionne.
+# Deux raisons, pas une :
+#   1. il cite une cle DeepSeek en clair (cle depuis remplacee, mais la
+#      commiter la publierait quand meme — ce depot est PUBLIC) ;
+#   2. il liste des vulnerabilites avec leur emplacement ; tant que toutes ne
+#      sont pas fermees, c'est une carte pour un attaquant.
+# Le document garde sa valeur : il doit vivre hors du depot public.
+docs/audits/AUDIT_WOURRI_2026-03-17.md
