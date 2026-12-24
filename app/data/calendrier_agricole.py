@@ -80,13 +80,11 @@ CALENDRIER = {
         "recolte":    [7, 8, 11, 12],
         "repos":      [1, 2, 3, 4],
     },
+    # Le mil porte aussi le sorgho et le fonio : c'est un seul concept NLU
+    # (`CULTURE_MIL`, mots-clés `keninge` et `sorgho` validés). Un `CULTURE_SORGHO`
+    # existait ici avec un cycle identique, valeur pour valeur, à celui-ci — jamais
+    # atteint, puisque le NLU n'émet pas ce concept et qu'aucune zone ne le liste (#531).
     "CULTURE_MIL": {
-        "plantation": [6, 7],
-        "entretien":  [7, 8, 9],
-        "recolte":    [10, 11],
-        "repos":      [12, 1, 2, 3, 4, 5],
-    },
-    "CULTURE_SORGHO": {
         "plantation": [6, 7],
         "entretien":  [7, 8, 9],
         "recolte":    [10, 11],
@@ -163,8 +161,9 @@ NOMS_CULTURES_BAMBARA = {
     "CULTURE_PATATE":    "woso",
     "CULTURE_SESAME":    "bɛnɛ",
     "CULTURE_HARICOT":   "soso",
+    # `keninge` (sorgho) n'est pas perdu : il reste un mot-clé VALIDÉ de CULTURE_MIL
+    # dans dictionnaires/nlu_concepts.json (« keninge=sorgho validé (An ka Taa) »).
     "CULTURE_MIL":       "nyɔ",
-    "CULTURE_SORGHO":    "keninge",
 }
 
 NOMS_CULTURES_FR = {
@@ -180,7 +179,6 @@ NOMS_CULTURES_FR = {
     "CULTURE_SESAME":    "sésame",
     "CULTURE_HARICOT":   "haricot",
     "CULTURE_MIL":       "mil",
-    "CULTURE_SORGHO":    "sorgho",
     # #509 : cultures pérennes/de rente ajoutées pour les zones (affichage FR).
     "CULTURE_ANACARDE":      "anacarde (cajou)",
     "CULTURE_CAFE":          "café",
