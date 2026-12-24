@@ -12,10 +12,14 @@ from app.services.validation import lm_filter
 
 @pytest.fixture(autouse=True)
 def reset_lm_filter_singletons():
-    lm_filter.DioulaLMFilter._instance = None
+    """Remet à zéro l'instance partagée entre deux tests.
+
+    Depuis #537, il n'y a plus de singleton de classe (`DioulaLMFilter._instance`
+    a disparu avec `__new__`) : la seule instance partagée est celle que porte
+    `get_lm_filter()`.
+    """
     lm_filter._default_filter = None
     yield
-    lm_filter.DioulaLMFilter._instance = None
     lm_filter._default_filter = None
 
 
@@ -30,7 +34,6 @@ def _active_filter(
     repeat_max_reject=lm_filter.REPEAT_MAX_REJECT,
 ):
     instance = lm_filter.DioulaLMFilter.__new__(lm_filter.DioulaLMFilter)
-    instance._initialized = True
     instance.model_path = MagicMock()
     instance.lm = MagicMock()
     instance.lm.score.return_value = logprob
@@ -245,6 +248,79 @@ def test_default_constructor_is_failsafe_disabled(tmp_path):
     assert instance.enabled is False
     assert not instance.available
     fake_kenlm.Model.assert_not_called()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Issue #537 : le singleton ne confisque plus la configuration
+#
+# `__new__` renvoyait une instance unique et `__init__` sortait sur
+# `_initialized` : une construction directe ANTÉRIEURE à `get_lm_filter()`
+# faisait abandonner, sans erreur ni log, le flag et les seuils lus depuis la
+# config. Piège armé pour l'activation prévue par ADR-0029.
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def _fake_settings(**over):
+    base = dict(
+        enable_lm_rescoring=True,
+        lm_ppl_reject=42.0,
+        lm_ppl_caution=7.0,
+        lm_oov_reject=0.25,
+        lm_oov_caution=0.10,
+        lm_repeat_max_reject=9,
+    )
+    base.update(over)
+    return SimpleNamespace(**base)
+
+
+def test_une_construction_directe_ne_confisque_pas_la_config():
+    """Le filtre servi par `get_lm_filter()` porte les seuils de la config,
+    même si une instance a été construite avant lui."""
+    directe = lm_filter.DioulaLMFilter(ppl_reject=1.0, oov_reject=0.99)
+
+    with (
+        patch("app.config.get_settings", return_value=_fake_settings()),
+        patch.object(lm_filter.DioulaLMFilter, "_load", return_value=None),
+    ):
+        flt = lm_filter.get_lm_filter()
+
+    # Le défaut de #537 se voit ICI : avant le correctif, `get_lm_filter()`
+    # renvoyait l'instance déjà construite et ses seuils de config étaient
+    # abandonnés en silence.
+    assert flt.enabled is True
+    assert flt.ppl_reject == 42.0
+    assert flt is not directe
+    assert flt.ppl_caution == 7.0
+    assert flt.oov_reject == 0.25
+    assert flt.oov_caution == 0.10
+    assert flt.repeat_max_reject == 9
+    # L'instance construite à la main garde SES seuils : les deux ne se
+    # marchent plus dessus dans un sens ni dans l'autre.
+    assert directe.ppl_reject == 1.0
+    assert directe.oov_reject == 0.99
+
+
+def test_deux_constructions_directes_sont_independantes():
+    """Chaque construction produit son propre filtre avec ses propres seuils."""
+    premier = lm_filter.DioulaLMFilter(ppl_reject=1.0)
+    second = lm_filter.DioulaLMFilter(ppl_reject=2.0)
+
+    assert premier is not second
+    assert (premier.ppl_reject, second.ppl_reject) == (1.0, 2.0)
+
+
+def test_get_lm_filter_reste_un_singleton_apres_une_construction_directe():
+    """Le point d'entrée reste à instance unique : c'est lui qui la porte."""
+    lm_filter.DioulaLMFilter(ppl_reject=1.0)
+
+    with (
+        patch("app.config.get_settings", return_value=_fake_settings()),
+        patch.object(lm_filter.DioulaLMFilter, "_load", return_value=None),
+    ):
+        premier = lm_filter.get_lm_filter()
+        second = lm_filter.get_lm_filter()
+
+    assert premier is second
 
 
 def test_kenlm_dyu_path_env_overrides_default(monkeypatch):

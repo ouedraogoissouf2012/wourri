@@ -8,12 +8,16 @@ Objectif : détecter les hallucinations NeMo type "ka ka aw" (kakawo fragmenté)
 en mesurant la perplexité normalisée.
 
 Usage :
-    from app.services.validation.lm_filter import DioulaLMFilter
+    from app.services.validation.lm_filter import get_lm_filter
 
-    lm = DioulaLMFilter()
+    lm = get_lm_filter()          # instance partagée, seuils + flag de la config
     if lm.available:
         score = lm.score("n bɛ fɛ ka kakawo sɛnɛ")
         # score.ppl_norm bas = naturel, haut = improbable
+
+    Passer par `get_lm_filter()` et non par le constructeur : lui seul lit la
+    configuration (issue #537). Une construction directe part des défauts du
+    constructeur — filtre désactivé — et charge son propre modèle.
 
 Activation :
     - Flag config : ENABLE_LM_RESCORING (default: False), injecté par get_lm_filter().
@@ -76,16 +80,19 @@ class LMScore:
 class DioulaLMFilter:
     """Filtre de langue KenLM pour détecter les hallucinations ASR dioula.
 
-    Charge le modèle KenLM une seule fois (singleton lazy). Si KenLM n'est
-    pas installé ou le fichier modèle absent, devient inactif (pass-through).
+    Si KenLM n'est pas installé ou le fichier modèle absent, devient inactif
+    (pass-through).
+
+    L'instance partagée par l'application est portée par `get_lm_filter()`,
+    seul point d'entrée : c'est lui qui garantit un chargement unique du
+    binaire KenLM. La classe, elle, construit une instance par appel.
+
+    Issue #537 : elle était auparavant un singleton par `__new__`, doublé d'une
+    sortie anticipée de `__init__` sur `_initialized`. Une instance construite
+    AVANT `get_lm_filter()` faisait donc abandonner, sans erreur ni log, le
+    flag et les seuils que celui-ci lit dans la config — piège armé pour
+    l'activation prévue par ADR-0029.
     """
-
-    _instance = None
-
-    def __new__(cls, *args, **kwargs):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
 
     def __init__(
         self,
@@ -99,9 +106,6 @@ class DioulaLMFilter:
         oov_caution: float = OOV_CAUTION,
         repeat_max_reject: int = REPEAT_MAX_REJECT,
     ):
-        if hasattr(self, '_initialized'):
-            return
-        self._initialized = True
         self.model_path = Path(model_path) if model_path else _DEFAULT_LM_PATH
         self.lm = None
         self.lexicon = lexicon or set()
