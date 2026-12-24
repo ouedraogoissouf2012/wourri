@@ -14,33 +14,10 @@ Cette phrase est ensuite envoyée à DeepSeek qui peut répondre précisément.
 """
 from typing import Dict, Optional
 
-# Labels français pour les cultures
-CULTURE_LABELS = {
-    "CULTURE_RIZ": "riz",
-    "CULTURE_MAIS": "maïs",
-    "CULTURE_MIL": "mil",
-    "CULTURE_SORGHO": "sorgho",
-    "CULTURE_ARACHIDE": "arachide",
-    "CULTURE_IGNAME": "igname",
-    "CULTURE_MANIOC": "manioc",
-    "CULTURE_HARICOT": "haricot",
-    "CULTURE_COTON": "coton",
-    "CULTURE_SESAME": "sésame",
-    "CULTURE_BANANE": "banane",
-    "CULTURE_TOMATE": "tomate",
-    "CULTURE_OIGNON": "oignon",
-    "CULTURE_PATATE": "patate douce",
-    "CULTURE_GOMBO": "gombo",
-    "CULTURE_CACAO": "cacao",
-    "CULTURE_CAFE": "café",
-    "CULTURE_ANANAS": "ananas",
-    "CULTURE_MANGUE": "mangue",
-    "CULTURE_AGRUMES": "agrumes",
-    "CULTURE_NERE": "néré",
-    "CULTURE_ANACARDE": "anacarde",
-    "CULTURE_PALMIER_HUILE": "palmier à huile",
-    "CULTURE_HEVEA": "hévéa",
-}
+# Labels français des cultures : DÉRIVÉS de dictionnaires/nlu_concepts.json, jamais
+# recopiés (#531). Cette table existait aussi dans chat/nlu_preprocessor.py et les deux
+# avaient déjà divergé. Re-exporté ici : des appelants l'importent de ce module.
+from app.services.nlu.concept_labels import CULTURE_LABELS  # noqa: E402
 
 # Labels français pour les animaux
 ANIMAL_LABELS = {
