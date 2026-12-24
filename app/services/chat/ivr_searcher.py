@@ -53,6 +53,31 @@ def _result_matches_requested_cultures(result: dict, cultures: list[str]) -> boo
     return "*" in returned or bool(returned.intersection(cultures))
 
 
+async def _audio_corpus(
+    bam: str, fr: str, language: Language,
+) -> tuple[Optional[str], Optional[str]]:
+    """Audio d'une reponse de corpus, dans la langue demandee (issue #574).
+
+    FRENCH -> voix francaise (Piper) sur le texte francais : servir l'audio
+    dioula a un francophone n'aurait aucun sens. Tous les autres modes gardent
+    l'audio dioula, comportement historique inchange.
+
+    Meme regle, meme forme que `meteo_responder.build_meteo_response` : le choix
+    de la voix suit la langue demandee, pas la langue du corpus.
+
+    Returns:
+        (audio_url, audio_language) — `(None, None)` si la synthese echoue.
+    """
+    if language == Language.FRENCH:
+        from app.services.tts_french import synthesize_french
+
+        url = await synthesize_french(fr)
+        return url, ("Français" if url else None)
+
+    url = await _synthesize_dioula(bam)
+    return url, ("Dioula" if url else None)
+
+
 async def _synthesize_dioula(text: str) -> Optional[str]:
     """Wrapper async pour synthese TTS dioula.
 
@@ -163,10 +188,24 @@ async def try_ivr_exact(
             if ivr_fr:
                 ivr_fr = ivr_fr + " " + conseil["fr"]
 
-    # TTS base sur le bambara
+    # Mode francais (issue #574) : le corpus valide est servi en francais. Repli
+    # EXPLICITE si l'entree n'a pas de version francaise — on ne sert pas du
+    # dioula a un francophone et on n'invente rien (ADR-0014) : la cascade
+    # continue, exactement comme avant #574. Les autres modes gardent le repli
+    # historique (`response=ivr_fr or ivr_bambara`) plus bas.
+    if language == Language.FRENCH and not ivr_fr:
+        logger.info(
+            "[IVR] exact %s sans version francaise → repli cascade (mode FR)",
+            result["id"],
+        )
+        return None
+
     audio_url = None
+    audio_language = None
     if include_audio:
-        audio_url = await _synthesize_dioula(ivr_bambara)
+        audio_url, audio_language = await _audio_corpus(
+            ivr_bambara, ivr_fr, language,
+        )
 
     # Phrases attestees (pour meta). Deux requetes SQL synchrones
     # (`corpus_service.get_phrases_for_intent`, via `engine.connect()`) : comme
@@ -183,13 +222,15 @@ async def try_ivr_exact(
 
     return ChatResult(
         # response = FR par contrat (cf. #167). Fallback bambara uniquement si
-        # l'entree corpus n'a pas reponse_fr (aucune actuellement, garde-fou).
+        # l'entree corpus n'a pas reponse_fr (aucune actuellement, garde-fou) —
+        # et jamais en mode francais, qui a rendu la main plus haut (#574).
         response=ivr_fr or ivr_bambara,
-        response_dioula=ivr_bambara,
+        # Mode francais : aucun dioula servi, ni en texte ni en audio (#574).
+        response_dioula=None if language == Language.FRENCH else ivr_bambara,
         audio_url=audio_url,
         city=city,
         language=language.value,
-        audio_language="Dioula" if audio_url else None,
+        audio_language=audio_language,
         meta={
             "intent": nlu.intent,
             "cultures": cultures,
@@ -236,18 +277,26 @@ async def try_ivr_concept(
     ivr_bambara = ivr_result["reponse_bambara"]
     ivr_fr = ivr_result["reponse_fr"]
 
+    # Meme repli explicite qu'au niveau 1 en mode francais (issue #574).
+    if language == Language.FRENCH and not ivr_fr:
+        logger.info("[IVR] concept sans version francaise → repli cascade (mode FR)")
+        return None
+
     audio_url = None
+    audio_language = None
     if include_audio:
-        audio_url = await _synthesize_dioula(ivr_bambara)
+        audio_url, audio_language = await _audio_corpus(
+            ivr_bambara, ivr_fr, language,
+        )
 
     cultures = [k for k in nlu.concepts if k.startswith("CULTURE_") or k.startswith("ANIMAL_")]
     return ChatResult(
         response=ivr_fr or ivr_bambara,
-        response_dioula=ivr_bambara,
+        response_dioula=None if language == Language.FRENCH else ivr_bambara,
         audio_url=audio_url,
         city=city,
         language=language.value,
-        audio_language="Dioula" if audio_url else None,
+        audio_language=audio_language,
         meta={"intent": nlu.intent, "cultures": cultures, "source": "ivr_fallback"},
     )
 
@@ -268,17 +317,22 @@ async def clarify_missing_culture(
         "Riz, maïs, arachide, cacao ou autre ?"
     )
 
+    # Les deux formulations existent : la clarification est servie dans la
+    # langue demandee, sans repli a prevoir (issue #574).
     audio_url = None
+    audio_language = None
     if include_audio:
-        audio_url = await _synthesize_dioula(message_dyu)
+        audio_url, audio_language = await _audio_corpus(
+            message_dyu, message_fr, language,
+        )
 
     return ChatResult(
         response=message_fr,
-        response_dioula=message_dyu,
+        response_dioula=None if language == Language.FRENCH else message_dyu,
         audio_url=audio_url,
         city=city,
         language=language.value,
-        audio_language="Dioula" if audio_url else None,
+        audio_language=audio_language,
         meta={
             "intent": nlu.intent,
             "source": "clarification_culture",

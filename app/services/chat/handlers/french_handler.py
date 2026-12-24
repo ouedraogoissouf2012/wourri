@@ -110,11 +110,48 @@ class FrenchHandler:
             if dated is not None:
                 return dated
 
+        # CORPUS VALIDÉ (issue #574, ajout OCP) — la connaissance validée par des
+        # locuteurs natifs atteint enfin le mode français. Même cascade que
+        # `DioulaHandler` (niveau 1 exact, puis niveau 2 par concept), mêmes
+        # fonctions : rien n'est réécrit, le handler se câble dessus.
+        #
+        # PLACÉ APRÈS les réponses déterministes ci-dessus, et c'est délibéré :
+        # le corpus n'a AUCUNE entrée pour leurs intents (relevé sur les 197
+        # entrées de `corpus_ivr.json` : aucun `QUESTION_METEO_AGRICOLE`,
+        # `QUESTION_DATE` ni `QUESTION_CULTURE_ZONE`), donc il ne leur prend
+        # aucune question — tandis que le niveau 2 pourrait, lui, renvoyer une
+        # demande de clarification devant une « action sans culture » et priver
+        # la question de sa réponse déterministe (#509/#511).
+        #
+        # PLACÉ AVANT le garde LLM : une réponse déjà validée ne doit ni être
+        # escaladée en préventif, ni recevoir l'accusé de réception.
+        from app.services.chat.ivr_searcher import try_ivr_concept, try_ivr_exact
+
+        if nlu.intent:
+            ivr = await try_ivr_exact(
+                nlu=nlu,
+                city=city,
+                weather_data=weather_data,
+                include_audio=include_audio,
+                language=language,
+            )
+            if ivr is not None:
+                return ivr
+
+        ivr = await try_ivr_concept(
+            nlu=nlu,
+            city=city,
+            include_audio=include_audio,
+            language=language,
+        )
+        if ivr is not None:
+            return ivr
+
         # GARDE LLM (ADR-0039) — même régime qu'en dioula/both (arbitrage Q4) :
         # le LLM est interdit sur les familles à réponse vérifiable (météo/prix/date),
-        # et toute question hors corpus est escaladée en préventif. Ce handler n'ayant
-        # AUCUNE cascade IVR, le LLM y est le chemin par défaut : le garde y est donc
-        # le seul rempart contre une réponse inventée.
+        # et toute question hors corpus est escaladée en préventif. Depuis #574, la
+        # cascade IVR ci-dessus a déjà eu sa chance : le garde reste le rempart
+        # contre une réponse inventée pour tout ce que le corpus ne couvre pas.
         from app.services.chat.llm_guard import (
             SOURCE_LLM_ESCALATED,
             build_escalation_response,
