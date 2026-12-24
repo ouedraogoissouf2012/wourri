@@ -10,26 +10,35 @@ Usage :
 
 from __future__ import annotations
 
-import argparse
-import html
 import json
-import os
-import shutil
-import subprocess
+import sys
 from pathlib import Path
 
-import reportlab
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import DictionaryObject, NameObject, TextStringObject
-from reportlab.lib.colors import HexColor, white
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.colors import white
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
-from reportlab.platypus import Paragraph
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from pdf_validation_commun import (  # noqa: E402
+    GREEN,
+    INK,
+    MARGIN_X,
+    MUTED,
+    PAGE_HEIGHT,
+    PAGE_WIDTH,
+    PALE_AMBER,
+    PALE_BLUE,
+    PALE_GREEN,
+    configure_unicode_form_font,
+    draw_box,
+    draw_footer,
+    find_font_file,
+    paragraph,
+    parse_args,
+    register_fonts,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = PROJECT_ROOT / "data" / "issue_40_hevea_validation_draft.json"
@@ -40,129 +49,9 @@ DEFAULT_OUTPUT = (
     / "issue-40-validation-hevea-dioula-remplissable.pdf"
 )
 
-PAGE_WIDTH, PAGE_HEIGHT = A4
-MARGIN_X = 18 * mm
-FOOTER_Y = 10 * mm
-
-INK = HexColor("#172033")
-MUTED = HexColor("#607089")
-GREEN = HexColor("#137553")
-PALE_GREEN = HexColor("#EAF6F1")
-PALE_BLUE = HexColor("#EEF4FF")
-PALE_AMBER = HexColor("#FFF7E8")
-BORDER = HexColor("#CBD7E8")
-FORM_FONT_NAME = "/Wourri"
-FORM_DEFAULT_APPEARANCE = f"{FORM_FONT_NAME} 9 Tf 0 g"
+FOOTER_LABEL = "Wourri - Issue #40 - Brouillon, ne pas intégrer avant validation native"
 
 
-def find_font_file(*, bold: bool, explicit: Path | None) -> Path:
-    """Trouve une fonte Unicode sans imposer un chemin propre au dépôt."""
-    if explicit:
-        path = explicit.expanduser().resolve()
-        if not path.is_file():
-            raise FileNotFoundError(path)
-        return path
-
-    windows_dir = os.environ.get("WINDIR")
-    if windows_dir:
-        filename = "arialbd.ttf" if bold else "arial.ttf"
-        path = Path(windows_dir) / "Fonts" / filename
-        if path.is_file():
-            return path
-
-    fc_match = shutil.which("fc-match")
-    if fc_match:
-        family = "DejaVu Sans:style=Bold" if bold else "DejaVu Sans"
-        result = subprocess.run(
-            [fc_match, "-f", "%{file}", family],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        path = Path(result.stdout.strip())
-        if path.is_file():
-            return path
-
-    fonts_dir = Path(reportlab.__file__).resolve().parent / "fonts"
-    fallback = fonts_dir / ("VeraBd.ttf" if bold else "Vera.ttf")
-    if fallback.is_file():
-        return fallback
-    raise FileNotFoundError("Aucune fonte Unicode utilisable n'a été trouvée.")
-
-
-def register_fonts(
-    regular_font: Path | None = None,
-    bold_font: Path | None = None,
-) -> None:
-    """Enregistre les fontes Unicode utilisées pour le texte statique."""
-    pdfmetrics.registerFont(
-        TTFont("Wourri", find_font_file(bold=False, explicit=regular_font))
-    )
-    pdfmetrics.registerFont(
-        TTFont("Wourri-Bold", find_font_file(bold=True, explicit=bold_font))
-    )
-
-
-def paragraph(
-    pdf: canvas.Canvas,
-    text: str,
-    *,
-    x: float,
-    y_top: float,
-    width: float,
-    font_size: float = 10.5,
-    leading: float = 14,
-    color=INK,
-    bold_prefix: str | None = None,
-) -> float:
-    """Dessine un paragraphe et retourne sa hauteur."""
-    if bold_prefix and text.startswith(bold_prefix):
-        body = html.escape(text[len(bold_prefix) :])
-        markup = f"<b>{html.escape(bold_prefix)}</b>{body}"
-    else:
-        markup = html.escape(text)
-    style = ParagraphStyle(
-        name="wourri",
-        fontName="Wourri",
-        fontSize=font_size,
-        leading=leading,
-        textColor=color,
-        alignment=TA_LEFT,
-        spaceAfter=0,
-    )
-    block = Paragraph(markup, style)
-    _, height = block.wrap(width, PAGE_HEIGHT)
-    block.drawOn(pdf, x, y_top - height)
-    return height
-
-
-def draw_footer(pdf: canvas.Canvas, page_number: int) -> None:
-    pdf.setStrokeColor(BORDER)
-    pdf.setLineWidth(0.6)
-    pdf.line(MARGIN_X, FOOTER_Y + 5 * mm, PAGE_WIDTH - MARGIN_X, FOOTER_Y + 5 * mm)
-    pdf.setFont("Wourri", 7.8)
-    pdf.setFillColor(MUTED)
-    pdf.drawString(
-        MARGIN_X,
-        FOOTER_Y,
-        "Wourri - Issue #40 - Brouillon, ne pas intégrer avant validation native",
-    )
-    pdf.drawRightString(PAGE_WIDTH - MARGIN_X, FOOTER_Y, f"Page {page_number}")
-
-
-def draw_box(
-    pdf: canvas.Canvas,
-    *,
-    x: float,
-    y_top: float,
-    width: float,
-    height: float,
-    fill,
-) -> None:
-    pdf.setFillColor(fill)
-    pdf.setStrokeColor(BORDER)
-    pdf.setLineWidth(0.6)
-    pdf.rect(x, y_top - height, width, height, fill=1, stroke=1)
 
 
 def draw_cover(pdf: canvas.Canvas, data: dict, page_number: int) -> None:
@@ -297,7 +186,7 @@ def draw_cover(pdf: canvas.Canvas, data: dict, page_number: int) -> None:
         "u ù ú û ü A À Á E Ɛ I Ɲ Ŋ O Ɔ U",
     )
 
-    draw_footer(pdf, page_number)
+    draw_footer(pdf, page_number, FOOTER_LABEL)
 
 
 def draw_item_card(
@@ -453,7 +342,7 @@ def draw_items(pdf: canvas.Canvas, data: dict, first_page_number: int) -> int:
             )
             y_top -= card_height + card_gap
 
-        draw_footer(pdf, page_number)
+        draw_footer(pdf, page_number, FOOTER_LABEL)
         pdf.showPage()
         page_number += 1
 
@@ -488,70 +377,8 @@ def build_pdf(
     configure_unicode_form_font(output_path)
 
 
-def configure_unicode_form_font(output_path: Path) -> None:
-    """Réutilise la fonte TrueType embarquée pour les champs de correction."""
-    reader = PdfReader(output_path)
-    writer = PdfWriter()
-    writer.clone_document_from_reader(reader)
-
-    regular_font_reference = None
-    for page in writer.pages:
-        font_resources = page.get("/Resources", {}).get("/Font", {})
-        for font_reference in font_resources.values():
-            font = font_reference.get_object()
-            base_font = str(font.get("/BaseFont", ""))
-            if font.get("/Subtype") == "/TrueType" and "Bold" not in base_font:
-                regular_font_reference = font_reference
-                break
-        if regular_font_reference is not None:
-            break
-    if regular_font_reference is None:
-        raise ValueError("Fonte TrueType Unicode régulière introuvable dans le PDF.")
-
-    acroform = writer.root_object["/AcroForm"].get_object()
-    default_resources = acroform.setdefault(
-        NameObject("/DR"),
-        DictionaryObject(),
-    )
-    form_fonts = default_resources.setdefault(
-        NameObject("/Font"),
-        DictionaryObject(),
-    )
-    form_fonts[NameObject(FORM_FONT_NAME)] = regular_font_reference
-    acroform[NameObject("/DA")] = TextStringObject(FORM_DEFAULT_APPEARANCE)
-
-    for page in writer.pages:
-        for annotation_reference in page.get("/Annots", []):
-            annotation = annotation_reference.get_object()
-            if annotation.get("/Subtype") != "/Widget":
-                continue
-            parent = (
-                annotation["/Parent"].get_object()
-                if annotation.get("/Parent")
-                else annotation
-            )
-            if parent.get("/FT") == "/Tx":
-                annotation[NameObject("/DA")] = TextStringObject(
-                    FORM_DEFAULT_APPEARANCE
-                )
-
-    temporary_path = output_path.with_suffix(".unicode.pdf")
-    with temporary_path.open("wb") as stream:
-        writer.write(stream)
-    temporary_path.replace(output_path)
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--font-regular", type=Path)
-    parser.add_argument("--font-bold", type=Path)
-    return parser.parse_args()
-
-
 if __name__ == "__main__":
-    arguments = parse_args()
+    arguments = parse_args(defaut_entree=DEFAULT_INPUT, defaut_sortie=DEFAULT_OUTPUT)
     build_pdf(
         arguments.input.resolve(),
         arguments.output.resolve(),
