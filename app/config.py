@@ -302,8 +302,33 @@ class Settings(BaseSettings):
     # la fenêtre de prévision actuelle. Les externaliser ici les rend
     # ajustables sans redéploiement ; cela ne les légitime PAS.
     # Sourçage à obtenir auprès du CNRA ou de l'ANADER — cf. issue de suivi.
+    #
+    # Un cumul de précipitation ne vaut que rapporté à SA fenêtre (issue #524) :
+    # 5 mm attendus d'ici la fin de journée et 5 mm sur les 24 h de demain ne
+    # décrivent pas le même phénomène. Les deux chemins ont donc chacun leur
+    # réglage — ils partageaient le même avant #524, et recalibrer l'un
+    # déplaçait silencieusement l'autre.
+    #
+    # Fenêtre intra-journalière : cumul de l'heure courante à
+    # `meteo_window_end_hour` (`precipitation_attendue`), servi par
+    # `meteo_injector.build_meteo_bambara`.
     meteo_seuil_grosse_pluie_mm: float = Field(default=5.0, ge=0)
     meteo_seuil_pluie_legere_mm: float = Field(default=0.0, ge=0)
+
+    # Journée entière : cumul des 24 h de demain (`precipitation_sum`
+    # d'Open-Meteo), servi par `meteo_injector.build_meteo_prevision` (#355).
+    #
+    # ⚠ Défauts volontairement IDENTIQUES à ceux de la fenêtre intra-journalière :
+    # les différencier est une décision AGRONOMIQUE, hors de portée de #524 qui
+    # ne fait que découpler les deux réglages. Tant que le sourçage CNRA/ANADER
+    # n'est pas obtenu, aucune valeur distincte n'est inventée ici — la
+    # séparation rend ce recalibrage possible sans redéploiement de code.
+    meteo_seuil_grosse_pluie_mm_journalier: float = Field(default=5.0, ge=0)
+    meteo_seuil_pluie_legere_mm_journalier: float = Field(default=0.0, ge=0)
+
+    # Seuil de chaleur : porte sur un MAXIMUM de température, pas sur un cumul.
+    # Un maximum sur la fin de journée et un maximum sur 24 h sont la même
+    # grandeur statistique — ce seuil n'a donc pas à être dédoublé (#524).
     meteo_seuil_chaleur_c: float = Field(default=33.0)
 
     @property

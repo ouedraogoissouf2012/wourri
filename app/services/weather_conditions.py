@@ -30,13 +30,40 @@ from __future__ import annotations
 
 from app.config import get_settings
 from dataclasses import dataclass
+from enum import Enum
 from typing import Callable
+
+
+class FenetreMeteo(str, Enum):
+    """Fenêtre temporelle du cumul de précipitation classé (issue #524).
+
+    Un nombre de millimètres ne dit rien sans la durée sur laquelle il a été
+    cumulé : l'appelant déclare ici CE QU'IL MESURE, et `classify_meteo`
+    choisit le jeu de seuils correspondant.
+    """
+
+    #: Cumul attendu de l'heure courante à `meteo_window_end_hour`
+    #: (`precipitation_attendue`, issue #517 / ADR-0038).
+    JOUR_RESTANT = "jour_restant"
+    #: Cumul de la journée entière de demain (`precipitation_sum`, issue #355).
+    JOURNALIER = "journalier"
+
+
+@dataclass(frozen=True)
+class SeuilsPrecipitation:
+    """Seuils de précipitation attachés à UNE fenêtre temporelle (issue #524)."""
+
+    grosse_pluie_mm: float
+    pluie_legere_mm: float
 
 
 @dataclass(frozen=True)
 class MeteoCondition:
     key: str
-    predicate: Callable[[float, float, int], bool]  # (temp, precip, code) -> bool
+    # (temp, precip, code, seuils) -> bool. `seuils` est le jeu de la fenêtre
+    # déclarée par l'appelant (#524) ; le seuil de chaleur, qui porte sur un
+    # maximum et non sur un cumul, reste global au module.
+    predicate: Callable[[float, float, int, SeuilsPrecipitation], bool]
     bam_template: str
     fr_template: str
 
@@ -62,56 +89,97 @@ class MeteoCondition:
 # preparer un champ ou irriguer n'en valent pas moins — mais cela depend de la
 # culture, du stade et de la zone, que ces seuils ignorent.
 # Garde-fou de non-reintroduction : tests/unit/test_meteo_sans_prescription.py.
+#
+# Issue #524 : DEUX jeux de seuils de précipitation, un par fenêtre temporelle.
+# Un cumul de 5 mm attendu d'ici la fin de journée et un cumul de 5 mm sur les
+# 24 h de demain ne décrivent pas le même phénomène ; un réglage unique ne peut
+# pas être juste pour les deux. Les valeurs par défaut restent identiques —
+# les différencier est une décision agronomique, cf. `app/config.py`.
 _s = get_settings()
+# Fenêtre intra-journalière (`FenetreMeteo.JOUR_RESTANT`).
 SEUIL_GROSSE_PLUIE_MM = _s.meteo_seuil_grosse_pluie_mm
 SEUIL_PLUIE_LEGERE_MM = _s.meteo_seuil_pluie_legere_mm
+# Journée entière (`FenetreMeteo.JOURNALIER`).
+SEUIL_GROSSE_PLUIE_MM_JOURNALIER = _s.meteo_seuil_grosse_pluie_mm_journalier
+SEUIL_PLUIE_LEGERE_MM_JOURNALIER = _s.meteo_seuil_pluie_legere_mm_journalier
+# Maximum de température : même grandeur quelle que soit la fenêtre, un seul seuil.
 SEUIL_CHALEUR_C = _s.meteo_seuil_chaleur_c
+
+
+def seuils_pour(fenetre: FenetreMeteo) -> SeuilsPrecipitation:
+    """Jeu de seuils de précipitation de la fenêtre demandée (issue #524).
+
+    Lit les constantes du module À L'APPEL (et non une table figée à l'import) :
+    c'est ce qui permet à un test de substituer un seuil par monkeypatch, comme
+    le faisaient déjà les lambdas de la cascade.
+    """
+    if fenetre is FenetreMeteo.JOURNALIER:
+        return SeuilsPrecipitation(
+            grosse_pluie_mm=SEUIL_GROSSE_PLUIE_MM_JOURNALIER,
+            pluie_legere_mm=SEUIL_PLUIE_LEGERE_MM_JOURNALIER,
+        )
+    return SeuilsPrecipitation(
+        grosse_pluie_mm=SEUIL_GROSSE_PLUIE_MM,
+        pluie_legere_mm=SEUIL_PLUIE_LEGERE_MM,
+    )
 
 
 METEO_CONDITIONS: list[MeteoCondition] = [
     MeteoCondition(
         "orage",
-        lambda temp, precip, code: code >= 95,
+        lambda temp, precip, code, seuils: code >= 95,
         "{city} kɔnɔ sanfɛla bɛ na. Aw ka aw ka dòn ni aw ka fɛnw bɛɛ lakana joona!",
         "Un orage arrive sur {city}. Mettez à l'abri vos grains et affaires immédiatement !",
     ),
     MeteoCondition(
         "grosse_pluie",
-        lambda temp, precip, code: code >= 61 or precip > SEUIL_GROSSE_PLUIE_MM,
+        lambda temp, precip, code, seuils: code >= 61 or precip > seuils.grosse_pluie_mm,
         "{city} kɔnɔ sanji bɛ na. Aw ka aw ka dòn ni aw ka fɛnw lakana, sanji bɛ se ka u bɔsi.",
         "La pluie arrive sur {city}. Protégez vos grains et affaires.",
     ),
     MeteoCondition(
         "pluie_legere",
-        lambda temp, precip, code: code >= 51 or precip > SEUIL_PLUIE_LEGERE_MM,
+        lambda temp, precip, code, seuils: code >= 51 or precip > seuils.pluie_legere_mm,
         "{city} kɔnɔ sanji fɛrɛn bɛ na.",
         "Légère pluie sur {city}.",
     ),
     MeteoCondition(
         "couvert",
-        lambda temp, precip, code: code == 3,
+        lambda temp, precip, code, seuils: code == 3,
         "{city} kɔnɔ sankolo bɛ fara. Sanji bɛ se ka na.",
         "Ciel couvert sur {city}. La pluie peut venir.",
     ),
     MeteoCondition(
         "chaleur",
-        lambda temp, precip, code: temp > SEUIL_CHALEUR_C,
+        lambda temp, precip, code, seuils: temp > SEUIL_CHALEUR_C,
         "{city} kɔnɔ tile ka jugu, sanji tɛ. Aw ka aw ka sɛnɛ kalan dɔn kosɛbɛ ani aw yɛrɛw lakana tile la.",
         "Chaleur intense sur {city}, pas de pluie. Protégez-vous du soleil.",
     ),
     MeteoCondition(
         "degage",
-        lambda temp, precip, code: True,
+        lambda temp, precip, code, seuils: True,
         "{city} kɔnɔ tile bɛ ɲɛ, sanji tɛ sisan.",
         "Ciel dégagé sur {city}, pas de pluie.",
     ),
 ]
 
 
-def classify_meteo(temperature: float, precipitation: float, weather_code: int) -> MeteoCondition:
-    """Retourne la première condition exclusive qui matche (cascade priorisée)."""
+def classify_meteo(
+    temperature: float,
+    precipitation: float,
+    weather_code: int,
+    fenetre: FenetreMeteo = FenetreMeteo.JOUR_RESTANT,
+) -> MeteoCondition:
+    """Retourne la première condition exclusive qui matche (cascade priorisée).
+
+    `fenetre` déclare sur quelle durée `precipitation` a été cumulée (#524) et
+    sélectionne le jeu de seuils correspondant. Le défaut `JOUR_RESTANT` est la
+    fenêtre historique (ADR-0038) : il préserve le comportement des appelants
+    antérieurs à #524.
+    """
+    seuils = seuils_pour(fenetre)
     for condition in METEO_CONDITIONS:
-        if condition.predicate(temperature, precipitation, weather_code):
+        if condition.predicate(temperature, precipitation, weather_code, seuils):
             return condition
     return METEO_CONDITIONS[-1]  # inatteignable ("degage" est toujours vrai)
 
