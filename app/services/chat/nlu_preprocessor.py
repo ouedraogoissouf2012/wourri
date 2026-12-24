@@ -63,17 +63,10 @@ class NLUResult:
 # Labels pour enrichissement DeepSeek
 # ---------------------------------------------------------------------------
 
-CULTURE_LABELS = {
-    "CULTURE_RIZ": "riz", "CULTURE_MAIS": "maïs", "CULTURE_MIL": "mil",
-    "CULTURE_ARACHIDE": "arachide", "CULTURE_IGNAME": "igname", "CULTURE_MANIOC": "manioc",
-    "CULTURE_HARICOT": "haricot", "CULTURE_COTON": "coton", "CULTURE_SESAME": "sésame",
-    "CULTURE_BANANE": "banane", "CULTURE_TOMATE": "tomate", "CULTURE_OIGNON": "oignon",
-    "CULTURE_PATATE": "patate douce", "CULTURE_GOMBO": "gombo", "CULTURE_CACAO": "cacao",
-    "CULTURE_CAFE": "café", "CULTURE_ANANAS": "ananas", "CULTURE_MANGUE": "mangue",
-    "CULTURE_AGRUMES": "agrumes", "CULTURE_NERE": "néré",
-    "CULTURE_ANACARDE": "anacarde", "CULTURE_PALMIER_HUILE": "palmier à huile",
-    "CULTURE_HEVEA": "hévéa",
-}
+# Labels français des cultures : DÉRIVÉS de dictionnaires/nlu_concepts.json, jamais
+# recopiés (#531). Même table que sentence_builder, le MÊME objet — les deux copies
+# littérales d'avant avaient déjà divergé. Re-exporté : chat_service.py l'importe d'ici.
+from app.services.nlu.concept_labels import CULTURE_LABELS  # noqa: E402
 
 ANIMAL_LABELS = {
     "ANIMAL_POULET": "poulets", "ANIMAL_BOVIN": "bovins", "ANIMAL_OVIN": "moutons",
