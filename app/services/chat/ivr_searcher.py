@@ -168,9 +168,16 @@ async def try_ivr_exact(
     if include_audio:
         audio_url = await _synthesize_dioula(ivr_bambara)
 
-    # Phrases attestees (pour meta)
+    # Phrases attestees (pour meta). Deux requetes SQL synchrones
+    # (`corpus_service.get_phrases_for_intent`, via `engine.connect()`) : comme
+    # l'embedding ci-dessus, elles sortent de la boucle d'evenements (#644,
+    # 3e occurrence apres #193 et #622). Sans `to_thread`, le processus unique
+    # ne servait personne pendant ces requetes — ni un autre agriculteur, ni
+    # l'atelier du locuteur, ni le controle de sante.
     try:
-        phrases_att = get_phrases_for_intent(nlu.intent, cultures)
+        phrases_att = await asyncio.to_thread(
+            get_phrases_for_intent, nlu.intent, cultures,
+        )
     except Exception:
         phrases_att = []
 
