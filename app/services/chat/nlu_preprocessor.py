@@ -63,15 +63,11 @@ class NLUResult:
 # Labels pour enrichissement DeepSeek
 # ---------------------------------------------------------------------------
 
-# Labels français des cultures : DÉRIVÉS de dictionnaires/nlu_concepts.json, jamais
-# recopiés (#531). Même table que sentence_builder, le MÊME objet — les deux copies
-# littérales d'avant avaient déjà divergé. Re-exporté : chat_service.py l'importe d'ici.
-from app.services.nlu.concept_labels import CULTURE_LABELS  # noqa: E402
-
-ANIMAL_LABELS = {
-    "ANIMAL_POULET": "poulets", "ANIMAL_BOVIN": "bovins", "ANIMAL_OVIN": "moutons",
-    "ANIMAL_CAPRIN": "chèvres", "ANIMAL_PORC": "porcs", "ANIMAL_POISSON": "poissons",
-}
+# Labels français des cultures ET des animaux : DÉRIVÉS de dictionnaires/nlu_concepts.json,
+# jamais recopiés (#531, #679). Mêmes tables que sentence_builder, les MÊMES objets — les
+# copies littérales d'avant avaient déjà divergé dans les deux familles. Re-exportées :
+# chat_service.py les importe d'ici.
+from app.services.nlu.concept_labels import ANIMAL_LABELS, CULTURE_LABELS  # noqa: E402
 
 ACTION_TO_INTENT = {
     "ACTION_PLANTER": "QUESTION_SAISON_PLANTATION",

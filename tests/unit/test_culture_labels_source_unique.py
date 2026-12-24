@@ -1,4 +1,4 @@
-"""#531 : une seule source pour les labels français de culture, et le sorgho statué.
+"""#531 et #679 : une seule source pour les labels français des concepts.
 
 `CULTURE_LABELS` vivait en DEUX copies — `app/services/nlu/sentence_builder.py` (24 entrées)
 et `app/services/chat/nlu_preprocessor.py` (23) — qui avaient déjà divergé. La divergence
@@ -26,7 +26,7 @@ from app.data.calendrier_agricole import (
 )
 from app.services.chat import nlu_preprocessor
 from app.services.nlu import sentence_builder
-from app.services.nlu.concept_labels import CULTURE_LABELS
+from app.services.nlu.concept_labels import ANIMAL_LABELS, CULTURE_LABELS
 
 RACINE = Path(__file__).resolve().parents[2]
 CONCEPTS = json.loads((RACINE / "dictionnaires" / "nlu_concepts.json").read_text(encoding="utf-8"))
@@ -58,6 +58,16 @@ LABELS_ATTENDUS = {
     "CULTURE_ANACARDE": "anacarde",
     "CULTURE_PALMIER_HUILE": "palmier à huile",
     "CULTURE_HEVEA": "hévéa",
+}
+
+# Les 6 libellés d'animaux du référentiel. Épinglés à la main pour la même raison.
+ANIMAUX_ATTENDUS = {
+    "ANIMAL_POULET": "poulets",
+    "ANIMAL_BOVIN": "bovins",
+    "ANIMAL_OVIN": "moutons",
+    "ANIMAL_CAPRIN": "chèvres",
+    "ANIMAL_PORC": "porcs",
+    "ANIMAL_POISSON": "poissons",
 }
 
 
@@ -139,6 +149,56 @@ def test_le_nom_dioula_du_sorgho_reste_dans_le_referentiel():
     """`keninge` n'est pas supprimé du projet : il reste un mot-clé VALIDÉ de
     CULTURE_MIL. Aucun contenu linguistique n'est perdu par cette PR."""
     assert "keninge" in CONCEPTS["concepts"]["CULTURE_MIL"]["keywords"]
+
+
+# ------------------------------------------------------------------ les animaux (#679)
+#
+# Même duplication que les cultures, dans les deux mêmes fichiers, et déjà divergente :
+# `sentence_builder` disait « poissons (pisciculture) » là où `nlu_preprocessor` disait
+# « poissons ». Ce n'était PAS une question de contenu à trancher : le référentiel répond.
+
+
+def test_les_deux_appelants_lisent_LA_MEME_table_d_animaux():
+    assert sentence_builder.ANIMAL_LABELS is ANIMAL_LABELS
+    assert nlu_preprocessor.ANIMAL_LABELS is ANIMAL_LABELS
+
+
+def test_la_table_des_animaux_est_derivee_du_referentiel():
+    du_referentiel = {c for c in CONCEPTS["concepts"] if c.startswith("ANIMAL_")}
+
+    assert set(ANIMAL_LABELS) == du_referentiel
+    assert ANIMAL_LABELS == ANIMAUX_ATTENDUS
+
+
+def test_la_pisciculture_est_un_MOT_CLE_pas_un_libelle():
+    """Le point qui tranche #679, et il était déjà écrit dans le référentiel : le libellé
+    d'`ANIMAL_POISSON` est « poissons », et « pisciculture » est l'un des mots que
+    l'agriculteur peut prononcer. Mettre le mot-clé entre parenthèses DANS le libellé
+    faisait dire au moteur « un élevage de poissons (pisciculture) »."""
+    poisson = CONCEPTS["concepts"]["ANIMAL_POISSON"]
+
+    assert poisson["label_fr"] == "poissons"
+    assert "pisciculture" in poisson["keywords"]
+
+
+def test_la_table_des_animaux_ne_peut_pas_etre_modifiee_par_un_appelant():
+    with pytest.raises(TypeError):
+        ANIMAL_LABELS["ANIMAL_BOVIN"] = "autre chose"  # type: ignore[index]
+
+
+def test_la_phrase_francaise_ne_parle_plus_de_pisciculture():
+    constructeur = sentence_builder.SentenceBuilder()
+
+    phrase = constructeur.build("CONSEIL_PRODUCTION", {"ANIMAL_POISSON": 1.0}, {})
+
+    assert "poissons" in phrase
+    assert "pisciculture" not in phrase
+
+
+def test_le_contexte_deepseek_nomme_toujours_l_animal():
+    enrichi = nlu_preprocessor.enrich_for_deepseek("Que faire ?", {"ANIMAL_BOVIN": 1.0})
+
+    assert enrichi.startswith("[Paysan cultive: bovins] ")
 
 
 # ------------------------------------------------------------------ les appelants
