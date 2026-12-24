@@ -4,25 +4,18 @@ from pydantic import BaseModel, Field
 from app.data.language_registry import is_known
 from app.routers.session import current_user, langue_visee, require_role
 from app.services import assignments
-from app.services.nlu_catalog import NluConceptCatalog
-from app.services.pg_catalog import PgCorpusCatalog
-
-# Deux catalogues alimentent LE MEME mecanisme d'assignation (ADR-0047) :
-# le corpus (phrases a traduire) et les concepts NLU (mots a donner). En ajouter
-# un troisieme = une entree ici, aucun ecran ni `if`-langue a toucher.
-_CATALOGUES = {
-    "corpus": (PgCorpusCatalog, "contenu"),
-    "nlu": (NluConceptCatalog, "mot_cle"),
-}
+from app.services.catalogues import par_nom
 
 
 def _catalogue(nom: str):
-    """(instance, kind attendu) — 400 si le nom est inconnu."""
-    choix = _CATALOGUES.get((nom or "corpus").strip().lower())
+    """(instance, kind attendu) — 400 si le nom est inconnu.
+
+    Le registre vit dans `services/catalogues.py` : la reponse du locuteur en a besoin
+    dans l'autre sens (`kind -> catalogue`, #465) et deux copies divergeraient."""
+    choix = par_nom(nom)
     if choix is None:
         raise HTTPException(status_code=400, detail="unknown_catalogue")
-    cls, kind = choix
-    return cls(), kind
+    return choix
 
 
 router = APIRouter(prefix="/assignments")
