@@ -27,6 +27,21 @@ from app.services.chat.handlers._protocol import LanguageHandler
 from app.services.chat.nlu_preprocessor import NLUResult
 
 
+@pytest.fixture(autouse=True)
+def corpus_vide():
+    """Corpus sans réponse pour toutes les questions de ce fichier (issue #574).
+
+    Depuis #574, `FrenchHandler` consulte le corpus validé avant le LLM. Les
+    tests de ce fichier portent sur les chemins QUI SUIVENT (responders, garde,
+    LLM) : ils doivent donc déclarer un corpus qui ne répond pas, sinon ils
+    atteindraient la vraie base — que la garde de #638 refuse à bon droit à un
+    test non déclaré, et qui en CI servirait une réponse de corpus à leur place.
+    Le parcours « le corpus répond » est couvert par test_corpus_francais.py.
+    """
+    with patch("app.services.corpus_service.chercher_reponse_ivr", return_value=None):
+        yield
+
+
 def _make_nlu(intent=None, concepts=None) -> NLUResult:
     return NLUResult(
         message_for_deepseek="ma question",
@@ -329,8 +344,8 @@ async def test_french_handler_culture_zone_avant_deepseek():
 
 @pytest.mark.asyncio
 async def test_garde_bloque_le_llm_sur_un_fait_verifiable_en_francais():
-    """Le FrenchHandler n'a AUCUNE cascade IVR : le garde y est le seul rempart
-    contre une réponse inventée sur un fait vérifiable."""
+    """Hors corpus, le garde reste le rempart contre une réponse inventée sur un
+    fait vérifiable (le corpus est déclaré sans réponse par la fixture #574)."""
     nlu = _make_nlu(intent="QUESTION_VENTE", concepts={"ACTION_VENDRE": True})
     handler = FrenchHandler()
     esc = ChatResult(response="je la transmets à un expert", city="Bouake",

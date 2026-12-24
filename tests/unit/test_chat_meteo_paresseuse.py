@@ -150,6 +150,10 @@ async def test_question_escaladee_ne_charge_pas_la_meteo():
         patch("app.services.chat.llm_guard.guard_enabled", return_value=True),
         patch("app.services.chat.llm_guard.is_factual_intent", return_value=True),
         patch("app.services.chat.llm_guard.escalate", new=escalade),
+        # Depuis #574, le mode français consulte le corpus avant le garde : il
+        # faut donc déclarer ici un corpus qui ne répond pas, sinon ce test
+        # atteindrait la vraie base.
+        patch("app.services.corpus_service.chercher_reponse_ivr", return_value=None),
     ):
         result = await ChatService().process(
             "le prix du cacao", city="Bouaké",
