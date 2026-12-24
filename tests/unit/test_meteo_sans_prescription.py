@@ -129,6 +129,47 @@ def test_les_conseils_rest_gardent_leurs_consignes_de_protection():
     assert "hydratez-vous" in chaleur
 
 
+# ------------------------------------------------- les deux régimes ne fusionnent pas
+#
+# Issue #530 : le régime cumulable est CONSERVÉ comme surface de l'API REST,
+# sans consommateur à ce jour, et ne doit pas être branché sur le parcours
+# conversationnel — ce serait fusionner les deux régimes que #356 a séparés, et
+# il faudrait une formulation dioula que personne n'a validée (ADR-0014).
+# Ces deux tests verrouillent la décision dans les deux sens.
+
+
+@pytest.mark.parametrize(
+    "weather",
+    [
+        {"weather_code_attendu": 95, "temperature_max_attendue": 36.0,
+         "precipitation_attendue": 11.0, "city": "Bouaké"},
+        {"weather_code_attendu": 0, "temperature_max_attendue": 18.0,
+         "precipitation_attendue": 1.0, "city": "Bouaké"},
+        {"weather_code_attendu": 3, "temperature_max_attendue": 28.5,
+         "precipitation_attendue": 0.0, "city": "Bouaké"},
+    ],
+)
+def test_le_chat_ne_sert_jamais_un_texte_du_regime_cumulable(weather):
+    """Un message du chat ne doit porter aucune phrase des conseils REST."""
+    from app.services.chat.meteo_injector import build_meteo_bambara
+
+    bam, fr = build_meteo_bambara(weather, "Bouaké")
+    cumulables = ([m for _, m in wc.RAIN_ADVICE_FR]
+                  + [m for _, _, m in wc.TEMP_ADVICE_FR]
+                  + [wc.STORM_ADVICE_FR])
+    for texte in cumulables:
+        assert texte not in fr, f"le chat sert un conseil cumulable : {texte!r}"
+        assert texte not in bam, f"le chat sert un conseil cumulable : {texte!r}"
+
+
+def test_le_champ_advice_reste_au_contrat_de_l_api_rest():
+    """Décision #530 : conservé. Le retirer est un changement de contrat d'API,
+    qui se décide pour lui-même — pas au détour d'un nettoyage."""
+    from app.models.schemas import WeatherData
+
+    assert "advice" in WeatherData.model_fields
+
+
 # ------------------------------------------------------- la classification ne change pas
 
 

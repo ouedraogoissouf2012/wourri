@@ -145,6 +145,26 @@ besoin : le parcours conversationnel demande **un message court et actionnable**
 plusieurs recommandations simultanées. Les seuils diffèrent d'un régime à
 l'autre parce que les sémantiques diffèrent.
 
+**Ce consommateur applicatif n'existe pas encore** — [MESURÉ], issue #530. Le
+champ `advice` ne sort que par `GET /api/weather/{city}` et `GET /api/weather/` ;
+`whatsapp-server/` ne contient aucune occurrence de « weather » (le bot n'appelle
+jamais cette route), `templates/index.html:502` l'appelle mais ne lit que
+`city`, `temperature` et `weather_description`, et la plateforme API produit
+(ADR-0030) modélise des observations (`convex/schema/weather.ts`), pas une
+phrase de conseil.
+
+Le régime est **conservé** comme surface REST assumée, et **non branché** sur le
+parcours conversationnel : l'y ajouter fusionnerait les deux régimes que
+l'issue #356 a séparés, et demanderait une formulation dioula non validée
+(ADR-0014). Deux garde-fous le verrouillent
+(`tests/unit/test_meteo_sans_prescription.py`).
+
+**Préalable à toute mise en service** : la zone morte de température du constat
+`C-12` — `> 35`, `> 30`, `< 20` laissent l'intervalle **[20, 30] sans aucun
+conseil de température**, soit la plage la plus fréquente en Côte d'Ivoire. À
+28,5 °C, la réponse ne porte que le conseil de pluie. La corriger suppose un
+seuil et un message sourcés agronomiquement (même dette que ADR-0038 §5).
+
 ---
 
 ## 5. Phase 4 — Contextualisation

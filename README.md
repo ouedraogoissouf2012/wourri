@@ -305,7 +305,7 @@ Obtenir la meteo d'une ville.
   "wind_speed": 12.5,
   "weather_code": 3,
   "weather_description": "Nuageux",
-  "advice": "Bon moment pour planter, humidite adequate."
+  "advice": "Pas de pluie prevue."
 }
 ```
 
@@ -529,7 +529,7 @@ Service meteo avec Open-Meteo (gratuit, pas de cle API).
 
 **Fonctions:**
 - `get_weather(city)` - Obtenir meteo d'une ville
-- `get_weather_advice(weather_data)` - Conseil agricole
+- `generate_farming_advice(temperature, precipitation, weather_code)` - Conseil agricole du champ `advice` (API REST uniquement, cf. #530)
 
 ### 6. RAG Knowledge (rag_knowledge.py)
 
