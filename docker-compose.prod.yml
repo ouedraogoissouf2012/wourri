@@ -1,28 +1,34 @@
-# Wourri — Orchestration production (Sprint I.c, issue #201).
+# Wourri — Orchestration production.
 # ─────────────────────────────────────────────────────────────
 #
-# Usage sur la VM Scaleway (chemin canonique `/srv/wourri/`) :
+# Cible réelle : l'hôte Dokploy d'ADC, pas une VM montée à la main.
+# Décision : ADR-0026 « Déploiement Wourri sur l'hôte Dokploy existant (ADC) ».
+# Spécification des deux environnements : docs/wouri/dokploy-environments.md.
 #
-#   # 1. Première installation (cf. docs/deployment.md)
-#   sudo mkdir -p /srv/wourri && sudo chown $USER:$USER /srv/wourri
-#   # ... scp docker-compose.prod.yml + db-init/ + .env.prod sur la VM ...
+# Ce fichier est le compose du projet Dokploy `wouri-production`. Il n'est pas
+# destiné à être lancé à la main sur un serveur : Dokploy le déploie depuis la
+# branche de production, et chaque fusion déclenche la mise en ligne.
 #
-#   # 2. Démarrer / mettre à jour (workflow déploiement)
-#   docker compose --env-file .env.prod -f docker-compose.prod.yml pull
-#   docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm wouri-api /app/scripts/run_migrations.sh
-#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+# Pour lire les journaux ou intervenir, on passe par l'interface Dokploy
+# (projet `wouri-production`), pas par un `docker compose` sur l'hôte.
 #
-#   # 3. Logs / debug
-#   docker compose -f docker-compose.prod.yml logs -f wouri-api whatsapp-server
+# L'exposition publique passe par Traefik en HTTPS. Les ports ci-dessous ne
+# sont publiés que sur la boucle locale (`127.0.0.1:`) : aucun port ouvert.
 #
-# Décisions tranchées (cf. ADR + plan Sprint I) :
+# Décisions tranchées :
 #   - 3 services : postgres (pgvector/pg16) + wouri-api + whatsapp-server
 #   - Images depuis ghcr.io (push par CI à chaque merge sur APIPy / whatsappServeur)
-#   - Aucun build local en prod : le serveur fait juste `pull && up -d`
-#   - Tous ports bindés sur `127.0.0.1:` (défense en profondeur — reverse proxy
-#     futur en Sprint J s'ouvrira sur 443)
-#   - Postgres self-hosted (Scaleway Managed = ~30€/mois, injustifié pour ~30 users staging)
-#   - Volumes nommés `wourri_*` (collisions exclues avec autres projets Docker)
+#   - Aucun build sur l'hôte : le déploiement fait `pull` puis `up -d`
+#   - Tous ports bindés sur `127.0.0.1:` (Traefik termine le TLS en amont)
+#   - Postgres auto-hébergé (une base managée est injustifiée à cette échelle)
+#   - Volumes nommés `wourri_*` (collisions exclues avec les autres projets Docker)
+#
+# ⚠ Point NON vérifié sur l'hôte à ce jour : le bind-mount
+#   `/srv/wourri/data/postgres` (service postgres ci-dessous) est hérité du
+#   montage manuel d'origine. Il n'a pas été confronté à l'arborescence réelle
+#   de l'hôte Dokploy — cela demande un accès serveur. Tant que ce n'est pas
+#   fait, ne pas traiter ce chemin comme une vérité : le vérifier avant toute
+#   intervention qui en dépend (restauration, migration, sauvegarde).
 
 services:
   # ╭──────────────────────────────────────────────────────────────────────╮
@@ -41,8 +47,8 @@ services:
     # léger sur le corpus IVR courant + tables annexes).
     mem_limit: 512m
     mem_reservation: 256m
-    # Sprint I.c.1 review OPS M2 : rotation logs Docker pour éviter
-    # saturation du disque sur la VM (40 GB Scaleway DEV1-M).
+    # Rotation des journaux Docker pour éviter la saturation du disque de
+    # l'hôte Dokploy, qui héberge aussi les autres projets ADC.
     logging:
       driver: json-file
       options:
