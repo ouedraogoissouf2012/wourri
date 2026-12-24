@@ -14,20 +14,11 @@ Cette phrase est ensuite envoyée à DeepSeek qui peut répondre précisément.
 """
 from typing import Dict, Optional
 
-# Labels français des cultures : DÉRIVÉS de dictionnaires/nlu_concepts.json, jamais
-# recopiés (#531). Cette table existait aussi dans chat/nlu_preprocessor.py et les deux
-# avaient déjà divergé. Re-exporté ici : des appelants l'importent de ce module.
-from app.services.nlu.concept_labels import CULTURE_LABELS  # noqa: E402
-
-# Labels français pour les animaux
-ANIMAL_LABELS = {
-    "ANIMAL_POULET": "poulets",
-    "ANIMAL_BOVIN": "bovins",
-    "ANIMAL_OVIN": "moutons",
-    "ANIMAL_CAPRIN": "chèvres",
-    "ANIMAL_PORC": "porcs",
-    "ANIMAL_POISSON": "poissons (pisciculture)",
-}
+# Labels français des cultures ET des animaux : DÉRIVÉS de dictionnaires/nlu_concepts.json,
+# jamais recopiés (#531, #679). Ces deux tables existaient aussi dans
+# chat/nlu_preprocessor.py et les deux familles avaient déjà divergé. Re-exportées ici :
+# des appelants les importent de ce module.
+from app.services.nlu.concept_labels import ANIMAL_LABELS, CULTURE_LABELS  # noqa: E402
 
 # Articles pour les cultures (pour "culture du/de la/de l'...")
 CULTURE_ARTICLES = {
