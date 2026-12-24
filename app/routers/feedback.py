@@ -211,10 +211,15 @@ async def feedback_negatif(req: FeedbackRequest):
         user_anon=anonymize_user_id(req.user_id),
     )
     # Miroir Convex pour la console locuteur (échoue silencieusement).
+    # POST HTTP SYNCHRONE (httpx.Client(timeout=3.0)) → hors de la boucle
+    # d'événements (#644). Inerte tant que Convex n'est pas configuré, mais le
+    # défaut s'activerait SEUL le jour où les variables seront posées : chaque
+    # 👎 bloquerait alors la boucle jusqu'à 3 s, sans qu'une ligne ait changé.
     try:
         from app.services.lqe_convex_push import push_bronze_task
 
-        push_bronze_task(
+        await asyncio.to_thread(
+            push_bronze_task,
             intent=req.intent,
             source=req.source,
             cultures=req.cultures,

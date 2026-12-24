@@ -169,6 +169,30 @@ def test_negatif_creates_bronze_task_not_corpus(redirect_files, monkeypatch):
     assert not task["user"].startswith("221")
 
 
+def test_le_miroir_convex_ne_bloque_pas_la_boucle(redirect_files, monkeypatch):
+    """#644, 3e appel bloquant du même handler : `push_bronze_task` fait un POST
+    HTTP SYNCHRONE (`httpx.Client(timeout=3.0)`, lqe_convex_push.py:39-44).
+
+    Inerte aujourd'hui — il sort sur `{"skipped": "unconfigured"}` tant que
+    CONVEX_BASE_URL / CONVEX_CALLBACK_KEY / WOURI_ORGANIZATION_ID sont absentes.
+    Le jour où Convex sera configuré, le défaut s'activerait SEUL : chaque 👎
+    bloquerait la boucle jusqu'à 3 s sans qu'une ligne de code ait changé. Il
+    doit donc déjà s'exécuter hors du fil de la boucle.
+    """
+    import threading
+
+    vu: dict[str, int] = {}
+    monkeypatch.setattr(
+        "app.services.lqe_convex_push.push_bronze_task",
+        lambda **kw: vu.setdefault("fil", threading.get_ident()),
+    )
+
+    _run_negatif(_req(source="ivr_exact"))
+
+    assert "fil" in vu, "le miroir Convex n'a pas été appelé du tout"
+    assert vu["fil"] != threading.get_ident()
+
+
 def test_negatif_ne_cherche_plus_l_entree_au_moment_du_vote(redirect_files, monkeypatch):
     """#644 : la recherche du vote (sans la question, donc peut-être sur une autre entrée
     que celle servie) bloquait la boucle — embedding + SQL. Le journal garde le TEXTE
