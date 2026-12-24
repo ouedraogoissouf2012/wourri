@@ -180,14 +180,19 @@ def ingest(entries: list[dict], *, language: str, actor: str) -> dict:
 
 
 def ingest_response(*, concept_id, text_local, text_fr, audio_url, language, actor,
-                    kind: str = repo.CONTENU) -> dict:
+                    kind: str = repo.CONTENU, catalog=None) -> dict:
     """Ingest d'UNE réponse à une assignation : audio requis (audio_url déjà stocké),
     texte local OPTIONNEL (le baoulé s'écrit peu). Le pivot `text_fr` vient de
     l'assignation. Dédup par concept (external_id = concept_id).
 
     `kind` suit l'assignation (ADR-0047) : `contenu` pour une phrase du corpus,
     `mot_cle` pour un mot donné sur un concept NLU. Sans cela, un mot arriverait
-    comme contenu et ne rejoindrait jamais son concept."""
+    comme contenu et ne rejoindrait jamais son concept.
+
+    `catalog` (`ConceptCatalog`) sert à hériter l'**intent** et les **cultures** du
+    concept assigné (#465) : la table `assignments` n'en porte aucune, le concept est la
+    seule source. Optionnel : sans lui, la réponse entre **sans étiquette** plutôt que
+    d'être perdue — la voix du locuteur vaut mieux qu'un refus."""
     if not is_known(language):
         return {"ok": False, "reason": "unknown_language"}
     fr = str(text_fr or "").strip()
@@ -196,10 +201,15 @@ def ingest_response(*, concept_id, text_local, text_fr, audio_url, language, act
         return {"ok": False, "reason": "concept_et_pivot_requis"}
     local = str(text_local or "").strip()
     fp = fingerprint(language=language, text_local=local, text_fr=fr, external_id=cid)
+    concept = catalog.get_concept(cid) if catalog is not None else None
     res = repo.insert_bronze(
         language=language,
         text_local=local[:2000],
         text_fr=fr[:2000],
+        # Étiquettes du CONCEPT, jamais du client : c'est le corpus qui dit de quoi une
+        # fiche parle, pas le formulaire du locuteur.
+        intent=concept.intent if concept else "",
+        cultures=list(concept.cultures) if concept else [],
         fingerprint=fp,
         concept_id=cid,
         audio_url=audio_url,

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from app.routers.session import langue_du_locuteur, require_role
 from app.services.assignments import parity_ok
 from app.services.audio_store import LocalAudioStore
+from app.services.catalogues import par_kind
 from app.services.ingest import ingest, ingest_response, is_validation_kind, parse_upload
 from app.services.pg_catalog import PgCorpusCatalog
 
@@ -96,6 +97,9 @@ async def ingest_audio(
     result = ingest_response(
         concept_id=concept_id, text_local=text_local, text_fr=text_fr,
         audio_url=ref, language=lang, actor=user["u"], kind=kind,
+        # Le catalogue qui sert ce `kind` : la production herite l'intent et les
+        # cultures de son concept (#465).
+        catalog=par_kind(kind),
     )
     if not result.get("ok") and not result.get("duplicate"):
         raise HTTPException(status_code=400, detail=result)
