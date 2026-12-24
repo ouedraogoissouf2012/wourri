@@ -9,6 +9,9 @@ import {
   MESSAGE_ENREGISTREUR_INDISPONIBLE,
   MESSAGE_MICRO_REFUSE,
 } from "../composables/useEnregistreur.js";
+// Memes formats que le backend (epingles par un test) : refuser ici evite au locuteur
+// d'attendre un televersement pour recevoir un 400 technique (#689).
+import { ACCEPT_AUDIO, FORMATS_AUDIO, formatAccepte } from "../formats_audio.js";
 
 const router = useRouter();
 const me = ref({ user: "", language: "", roles: [] });
@@ -126,6 +129,39 @@ function redo(cid) {
   audios.value = a;
 }
 
+/** Joint un fichier deja enregistre ailleurs (telephone, enregistreur, session
+ *  precedente) a une demande.
+ *
+ *  Le fichier entre dans `audios` SOUS LA MEME FORME qu'un enregistrement du navigateur
+ *  — meme `{ blob, url, mime }`. C'est ce qui rend l'envoi identique par CONSTRUCTION :
+ *  `produce()` n'est pas touche, donc meme route, meme `kind`, donc meme heritage
+ *  intent/cultures (#465), meme empreinte de dedoublonnage et meme garde PII. Un second
+ *  chemin d'envoi aurait ete une seconde porte aux regles divergentes (#689). */
+function joindre(cid, ev) {
+  err.value = "";
+  msg.value = "";
+  const fichier = ev.target.files && ev.target.files[0];
+  // Le champ est remis a zero dans tous les cas : sans cela, rechoisir LE MEME fichier
+  // apres un refus ne declenche aucun `change` et l'ecran reste muet.
+  ev.target.value = "";
+  if (!fichier) return;
+  if (!formatAccepte(fichier.type)) {
+    err.value = `Format audio non accepté (${fichier.type || "inconnu"}) — `
+      + `formats acceptés : ${FORMATS_AUDIO.join(", ")}.`;
+    return;
+  }
+  oublier(cid); // un extrait deja la cede la place, son Object URL est revoquee (#674)
+  audios.value = {
+    ...audios.value,
+    [cid]: {
+      blob: fichier,
+      url: URL.createObjectURL(fichier),
+      mime: fichier.type,
+      nom: fichier.name,
+    },
+  };
+}
+
 // L'ecran disparait, mais le micro et les rappels de MediaRecorder lui survivent. Meme
 // discipline que useEnregistreur (useEnregistreur.js:88-102), que cet ecran ne peut pas
 // consommer tel quel : le composable ne porte QU'UN extrait a la fois, alors qu'ici le
@@ -154,13 +190,14 @@ async function produce(a) {
     return;
   }
   const ext = rec.mime.includes("ogg") ? "ogg" : "webm";
+  const nom = rec.nom || "reponse." + ext;
   const fd = new FormData();
   fd.append("concept_id", a.concept_id);
   fd.append("text_fr", a.source_fr);
   fd.append("text_local", (drafts.value[a.concept_id] || "").trim());
   // Ce que l'assignation demande : une phrase ou un mot-clé (ADR-0047).
   fd.append("kind", a.kind || "contenu");
-  fd.append("audio", rec.blob, "reponse." + ext);
+  fd.append("audio", rec.blob, nom);
   try {
     const r = await api("/ingest/audio", { method: "POST", body: fd });
     msg.value = r.duplicate
@@ -207,6 +244,12 @@ async function produce(a) {
         <div class="mt-2 flex items-center gap-2 flex-wrap">
           <button v-if="recordingFor !== a.concept_id && !audios[a.concept_id]" type="button"
             class="border px-3 py-1 rounded" @click="startRec(a.concept_id)">🎙️ Enregistrer</button>
+          <label v-if="recordingFor !== a.concept_id && !audios[a.concept_id]"
+            class="border px-3 py-1 rounded cursor-pointer text-sm">
+            📎 Joindre un fichier
+            <input type="file" class="hidden" :accept="ACCEPT_AUDIO"
+              :data-joindre="a.concept_id" @change="joindre(a.concept_id, $event)" />
+          </label>
           <button v-if="recordingFor === a.concept_id" type="button"
             class="border px-3 py-1 rounded bg-red-600 text-white" @click="stopRec">⏹️ Arrêter</button>
           <template v-if="audios[a.concept_id]">
