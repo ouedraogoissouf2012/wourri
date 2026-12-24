@@ -29,11 +29,11 @@ Inspiré de l'approche du **CGIAR** (Viamo, Farm Radio International, AfricaRice
 ### Chemin principal (80% des cas)
 ```
 Audio paysan
-    ↓ [ASR NeMo / futur: MALIBA-AI ASR]
+    ↓ [ASR — chaîne de providers MMS / Omnilingual]
 Texte bambara
     ↓ [NLU]
 Intent + Concepts (ex: QUESTION_SAISON_PLANTATION + CULTURE_RIZ)
-    ↓ [BD Vectorielle Chroma]
+    ↓ [PostgreSQL + pgvector]
 Recherche : intent × culture × condition → réponse bambara validée
     ↓ [MALIBA-AI TTS]
 Audio bambara → paysan
@@ -78,7 +78,7 @@ Message de sécurité bambara générique
 |---|---|---|
 | B1 | Définir la structure du corpus JSON : `{intent, culture, condition, reponse_bambara, reponse_fr}` | HAUTE |
 | B2 | Construire le corpus initial : riz × 8 intents, maïs × 8 intents, arachide × 8 intents = ~120 entrées de base | HAUTE |
-| B3 | Intégrer Chroma comme BD vectorielle locale (Python, gratuit, embarqué) | HAUTE |
+| B3 | ~~Intégrer Chroma comme BD vectorielle locale~~ — **fait autrement** : PostgreSQL + pgvector, backend unique (ADR-0008 *complété*, issue #203) | FAIT |
 | B4 | Modifier `chat.py` : NLU → chercher dans VDB avant tout → retourner bambara direct si trouvé | HAUTE |
 | B5 | Fallback propre : si VDB ne trouve pas → message sécurité bambara valide (`"N bɛ i dɛmɛ, i ɲinini ko dɔ wɛrɛ"`) | HAUTE |
 

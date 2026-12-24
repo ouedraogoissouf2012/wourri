@@ -27,7 +27,7 @@
 | 8 | Tête CTC auxiliaire trop imprécise | CTC = décodeur secondaire du TDT | Migration vers **NeMo TDT direct** |
 
 ### Fichiers clés
-- `app/services/asr_soloni_nemo.py` — service NeMo TDT **[ACTIF]**
+- `app/services/asr_soloni_nemo.py` — service NeMo TDT **[supprimé depuis]**
 - `app/routers/asr.py` — route `/api/asr/transcribe-and-translate`
 - Modèle : `RobotsMali/soloni-114m-tdt-ctc-v0` (NeMo TDT)
 
@@ -99,17 +99,21 @@
 
 ## État actuel des composants
 
+> ⚠️ Les sessions ci-dessus sont un **journal historique** : elles disent ce
+> qui a été fait à l'époque, pas ce qui tourne aujourd'hui. Le tableau qui suit
+> est le seul état courant.
+
 | Composant | État | Notes |
 |---|---|---|
-| ASR Soloni NeMo TDT | ✅ Fonctionnel | ~3s/requête sur CPU |
-| Normalizer ASR bambara | ✅ Actif | Corrige fusions syllabiques NeMo |
+| ASR | ✅ Fonctionnel | chaîne de providers `app/services/asr/` (MMS-dyu, MMS-generic, Omnilingual) — NeMo retiré, le paquet n'est plus installé |
+| Normalizer ASR bambara | ✅ Actif | corrige les fusions syllabiques en sortie d'ASR |
 | Pipeline WhatsApp end-to-end | ✅ Fonctionnel | Node.js → FastAPI → réponse audio |
 | NLU — Classification intent | ✅ Corrigé | 7 intents avec `required_at_least_one_of` |
 | NLU — Extraction concepts | ✅ Fonctionnel | 19 cultures/animaux + 10 actions + contextes |
 | DeepSeek — Réponse française | ✅ Fonctionnel | 3 phrases courtes, vocabulaire simple |
 | Traduction FR→Bambara | ❌ Défaillante | Architecture à changer (voir ROADMAP) |
 | TTS Bambara (MMS-TTS-BAM) | ⚠️ Acceptable | Prononciation tons imprécise → remplacer par MALIBA-AI |
-| TTS Français (Edge-TTS) | ✅ Fonctionnel | |
+| TTS Français (Piper, local) | ✅ Fonctionnel | Edge-TTS retiré — plus aucun appel à un service en ligne |
 | Météo (Open-Meteo) | ✅ Fonctionnel | 59 villes CI |
 
 ---
@@ -125,7 +129,7 @@ FastAPI (port 8000)
     ↓
 /api/asr/transcribe-and-translate
     ↓ ffmpeg → WAV 16kHz
-    ↓ NeMo TDT model.transcribe()
+    ↓ ASRChain.transcribe() — providers essayés dans l'ordre
     ↓ asr_bambara_normalizer (correction fusions)
     ↓ texte bambara propre
     ↓ NLU : concepts + intent + phrase française reconstruite
