@@ -17,6 +17,33 @@ où lire/modifier un texte ou un seuil météo, sans forcer une fusion des
 deux logiques qui casserait soit le dioula validé, soit le comportement
 actuel de l'API REST.
 
+Issue #530 — STATUT DU RÉGIME CUMULABLE : conservé, sans consommateur à ce
+jour. Relevé avant de trancher (recherche sur tout le dépôt) :
+
+  - `advice` est produit à chaque appel de `weather.get_weather()` et ne sort
+    que par `GET /api/weather/{city}` et `GET /api/weather/` ;
+  - `whatsapp-server/` ne contient aucune occurrence de « weather » : le bot,
+    c'est-à-dire le produit, n'appelle jamais cette route ;
+  - `templates/index.html:502` l'appelle mais ne lit que `city`,
+    `temperature` et `weather_description` — jamais `advice` ;
+  - la plateforme API produit (ADR-0030) modélise des OBSERVATIONS
+    (`convex/schema/weather.ts`, variables SODEXAM), pas une phrase de
+    conseil : elle ne consommera pas ce champ non plus.
+
+**Il n'est pas branché sur le parcours conversationnel, et ne doit pas
+l'être** : le chat sert déjà un message météo (régime exclusif ci-dessus), et
+y ajouter le régime cumulable reviendrait à fusionner les deux — ce que #356
+a explicitement refusé — et exigerait une formulation dioula que personne n'a
+validée (ADR-0014). Deux garde-fous le verrouillent dans
+`tests/unit/test_meteo_sans_prescription.py`.
+
+**Préalable à toute mise en service future** : la zone morte de température
+du constat C-12 — `TEMP_ADVICE_FR` teste `> 35`, `> 30`, `< 20`, donc
+l'intervalle [20, 30] ne produit AUCUN conseil de température alors que c'est
+la plage la plus fréquente en Côte d'Ivoire. La corriger suppose un seuil et
+un message sourcés agronomiquement (même dette que ADR-0038 §5) : rien n'est
+inventé ici.
+
 Issue #357 (conversion météo en langage simple, dioula+FR uniquement pour
 ce lot) : `MeteoCondition.bam_template`/`fr_template` EST la table
 condition → message par langue demandée. Anglais (ADR-0015 EnglishHandler,

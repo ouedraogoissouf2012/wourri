@@ -340,7 +340,13 @@ async def get_weather_forecast_tomorrow(city_name: str) -> dict | None:
 
 
 def generate_farming_advice(temperature: float, precipitation: float, weather_code: int) -> str:
-    """Génère des conseils agricoles basés sur la météo (axes cumulables : pluie, température, orage)"""
+    """Génère des conseils agricoles basés sur la météo (axes cumulables : pluie, température, orage).
+
+    Alimente le seul champ `advice` de l'API REST. Sans consommateur à ce jour,
+    conservé par décision (issue #530) : voir le docstring de
+    `weather_conditions` pour le relevé et les deux conditions qui feraient
+    changer ce verdict. Ne PAS brancher sur le parcours conversationnel.
+    """
 
     advices = []
 
