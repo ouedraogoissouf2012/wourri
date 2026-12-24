@@ -234,6 +234,33 @@ describe("RequestsView — cycle micro", () => {
     expect(w.findAll("audio")).toHaveLength(2);
   });
 
+  it("MediaRecorder qui leve : le flux obtenu est relache, le bouton n'est pas mort", async () => {
+    // Le flux EST obtenu avant que le constructeur ne leve : sans relache explicite,
+    // le micro reste ouvert — le defaut meme de #500, sur un chemin plus rare.
+    const w = await monter([MOT]);
+    vi.stubGlobal("MediaRecorder", class {
+      constructor() {
+        throw new Error("MediaRecorder non pris en charge");
+      }
+    });
+
+    await boutonEnregistrer(w, "TEMPS_METEO").trigger("click");
+    await flushPromises();
+
+    expect(pistes, "le flux avait bien ete obtenu").toHaveLength(1);
+    expect(pistesOuvertes(), "piste(s) micro laissee(s) ouverte(s)").toBe(0);
+    expect(w.text()).toContain("ne sait pas enregistrer");
+    expect(boutonArreter(w).exists()).toBe(false);
+
+    // la garde ne doit pas laisser le bouton mort pour de bon
+    vi.stubGlobal("MediaRecorder", MediaRecorderDiffere);
+    await boutonEnregistrer(w, "TEMPS_METEO").trigger("click");
+    await flushPromises();
+
+    expect(boutonArreter(w).exists()).toBe(true);
+    expect(pistes).toHaveLength(2);
+  });
+
   it("micro refuse : message, aucune piste ouverte, nouvel essai possible", async () => {
     const w = await monter([MOT]);
     getUserMedia.mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));

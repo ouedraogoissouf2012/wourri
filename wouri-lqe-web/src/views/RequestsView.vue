@@ -3,6 +3,12 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { api } from "../api.js";
 import NavBar from "../components/NavBar.vue";
+// Messages du micro : partages par import avec l'enregistreur de la Dictee, jamais
+// recopies — deux libelles divergents pour la meme panne sont un defaut en soi.
+import {
+  MESSAGE_ENREGISTREUR_INDISPONIBLE,
+  MESSAGE_MICRO_REFUSE,
+} from "../composables/useEnregistreur.js";
 
 const router = useRouter();
 const me = ref({ user: "", language: "", roles: [] });
@@ -50,30 +56,40 @@ async function startRec(cid) {
     try {
       flux = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      err.value = "Micro non autorisé — autorise l'accès au micro dans le navigateur.";
+      err.value = MESSAGE_MICRO_REFUSE;
       return;
     }
-    const chunks = [];
-    // `rec` et `flux` sont propres a CET enregistrement : `onstop` tire apres
-    // « Arreter », fenetre pendant laquelle une autre ligne a pu demarrer. En lisant
-    // l'etat du module, il arretait le flux de l'AUTRE ligne et laissait le sien
-    // ouvert (#500).
-    const rec = new MediaRecorder(flux);
-    rec.ondataavailable = (e) => {
-      if (e.data && e.data.size) chunks.push(e.data);
-    };
-    rec.onstop = () => {
-      const mime = rec.mimeType || "audio/webm";
-      const blob = new Blob(chunks, { type: mime });
-      audios.value = { ...audios.value, [cid]: { blob, url: URL.createObjectURL(blob), mime } };
+    try {
+      const chunks = [];
+      // `rec` et `flux` sont propres a CET enregistrement : `onstop` tire apres
+      // « Arreter », fenetre pendant laquelle une autre ligne a pu demarrer. En lisant
+      // l'etat du module, il arretait le flux de l'AUTRE ligne et laissait le sien
+      // ouvert (#500).
+      const rec = new MediaRecorder(flux);
+      rec.ondataavailable = (e) => {
+        if (e.data && e.data.size) chunks.push(e.data);
+      };
+      rec.onstop = () => {
+        const mime = rec.mimeType || "audio/webm";
+        const blob = new Blob(chunks, { type: mime });
+        audios.value = { ...audios.value, [cid]: { blob, url: URL.createObjectURL(blob), mime } };
+        flux.getTracks().forEach((t) => t.stop());
+      };
+      rec.start();
+      recorder = rec;
+      recordingFor.value = cid;
+    } catch {
+      // Le micro EST deja ouvert : tout ce qui leve ici (navigateur sans
+      // MediaRecorder, codec refuse, start() en mauvais etat) le laisserait ouvert
+      // pour toujours, voyant allume, sans enregistrement — le defaut de #500 sur
+      // un chemin plus rare. On relache avant de rendre la main.
       flux.getTracks().forEach((t) => t.stop());
-    };
-    rec.start();
-    recorder = rec;
-    recordingFor.value = cid;
+      err.value = MESSAGE_ENREGISTREUR_INDISPONIBLE;
+    }
   } finally {
-    // Relache la garde a TOUTE sortie : sans le finally, un MediaRecorder qui leve
-    // (navigateur sans enregistreur) laisserait le bouton mort pour de bon.
+    // Relache la garde a TOUTE sortie : le refus du micro sort par `return`, un
+    // imprevu par une exception. Dans les deux cas le bouton doit redevenir
+    // utilisable, jamais mort pour de bon.
     demarrage = false;
   }
 }
